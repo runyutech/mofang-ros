@@ -1,0 +1,564 @@
+<!-- ================= 雨云对象存储 公共样式与工具 ================= -->
+<style id="ros-core-style">
+.ros-wrap{font-size:14px;color:#6e6b7b;background:#f8f8f8;padding:18px;border-radius:.428rem;font-family:"PingFang SC",HarmonyOS_Regular,"Helvetica Neue","Microsoft YaHei",sans-serif}
+.ros-wrap *{box-sizing:border-box}
+.ros-hero{background:#fff;border:1px solid #ebe9f1;border-radius:.428rem;padding:22px 24px;position:relative;overflow:hidden;box-shadow:0 2px 5px 0 rgba(34,41,47,.16),0 2px 10px 0 rgba(34,41,47,.12)}
+.ros-hero h3{font-size:22px;font-weight:700;color:#5e5873;margin:0 0 6px}
+.ros-hero .ros-hero-sub{color:#6e6b7b;font-size:13px}
+.ros-hero .ros-hero-actions{position:absolute;right:24px;top:22px}
+.ros-card{background:#fff;border:0;border-radius:.428rem;box-shadow:0 2px 5px 0 rgba(34,41,47,.16),0 2px 10px 0 rgba(34,41,47,.12);margin-bottom:1rem}
+.ros-card-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #ebe9f1;flex-wrap:wrap;gap:8px}
+.ros-card-hd h5{font-size:15px;font-weight:700;color:#5e5873;margin:0;display:flex;align-items:center;gap:8px}
+.ros-card-hd .ros-hd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ros-card-bd{padding:18px}
+.ros-stat{display:flex;align-items:center;gap:14px;padding:18px 20px;background:#fff;border:0;border-radius:.428rem;height:100%;box-shadow:0 2px 5px 0 rgba(34,41,47,.16),0 2px 10px 0 rgba(34,41,47,.12)}
+.ros-stat .ros-stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 44px}
+.ros-stat .ros-stat-label{font-size:12px;color:#6e6b7b;margin:0 0 2px}
+.ros-stat .ros-stat-value{font-size:19px;font-weight:700;color:#5e5873;line-height:1.2}
+.ros-stat .ros-stat-sub{font-size:11px;color:#b9b9c3;margin-top:2px}
+.ros-progress{height:7px;border-radius:99px;background:#ebe9f1;overflow:hidden;margin-top:9px}
+.ros-progress>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#37b5c1,#00cfe8)}
+.ros-progress.warn>span{background:linear-gradient(90deg,#ffb020,#ff8a00)}
+.ros-progress.danger>span{background:linear-gradient(90deg,#ea5455,#ea5455)}
+.ros-muted{color:#6e6b7b}
+.ros-small{font-size:12px}
+.ros-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.ros-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;line-height:1.5}
+.ros-badge.green{background:#e8f8ef;color:#28c76f}
+.ros-badge.red{background:#ffecec;color:#ea5455}
+.ros-badge.orange{background:#fff4e5;color:#ff9f43}
+.ros-badge.blue{background:#e8f7f8;color:#2f99a3}
+.ros-badge.gray{background:#f3f2f7;color:#6b7a90}
+.ros-badge.purple{background:#f1ecff;color:#7367f0}
+.ros-table{width:100%;margin:0;border-collapse:separate;border-spacing:0}
+.ros-table th{background:#f3f2f7;color:#6e6b7b;font-weight:600;font-size:12px;padding:12px;border-bottom:1px solid #ebe9f1;white-space:nowrap}
+.ros-table td{padding:12px;border-bottom:1px solid #ebe9f1;vertical-align:middle;color:#6e6b7b}
+.ros-table tr:last-child td{border-bottom:0}
+.ros-table tbody tr:hover{background:#f8f8f8}
+.ros-table .ros-name{display:flex;align-items:center;gap:9px;min-width:0}
+.ros-table .ros-name .ros-name-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:460px}
+.ros-file-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 32px}
+.ros-file-icon.folder{background:#fff5dd;color:#ff9f43}
+.ros-file-icon.image{background:#e8f8ef;color:#28c76f}
+.ros-file-icon.video{background:#f1ecff;color:#7367f0}
+.ros-file-icon.audio{background:#e8f6ff;color:#1c9bd8}
+.ros-file-icon.text{background:#e8f7f8;color:#37b5c1}
+.ros-file-icon.pdf{background:#ffecec;color:#ea5455}
+.ros-file-icon.archive{background:#fff2e8;color:#ff9f43}
+.ros-file-icon.other{background:#f3f2f7;color:#6e6b7b}
+.ros-empty{text-align:center;padding:48px 16px;color:#b9b9c3}
+.ros-empty i{font-size:38px;display:block;margin-bottom:10px;color:#b9b9c3}
+.ros-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid #ebe9f1;background:#fff}
+.ros-toolbar .ros-spacer{flex:1}
+.ros-search{position:relative}
+.ros-search input{padding-left:30px;height:34px;border-radius:.25rem;border:1px solid #dae1e7;width:210px;font-size:13px}
+.ros-search i{position:absolute;left:10px;top:9px;color:#b9b9c3;font-size:14px}
+.ros-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;color:#6e6b7b}
+.ros-breadcrumb a{color:#37b5c1;text-decoration:none;cursor:pointer}
+.ros-breadcrumb a:hover{text-decoration:underline}
+.ros-breadcrumb .sep{color:#b9b9c3}
+.ros-dropzone{border:2px dashed #dae1e7;border-radius:12px;padding:30px 16px;text-align:center;color:#6e6b7b;background:#ffffff;transition:.15s;cursor:pointer}
+.ros-dropzone.drag{border-color:#37b5c1;background:#e8f7f8;color:#37b5c1}
+.ros-dropzone i{font-size:30px;display:block;margin-bottom:8px;color:#37b5c1}
+.ros-keyrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed #ebe9f1}
+.ros-keyrow:last-child{border-bottom:0}
+.ros-keyrow label{width:120px;color:#6e6b7b;margin:0;flex:0 0 120px;font-size:12px}
+.ros-keyrow .ros-keyval{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;color:#5e5873}
+.ros-keyrow .btn{flex:0 0 auto}
+.ros-subtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #ebe9f1;padding:0 6px;background:#ffffff;border-radius:12px 12px 0 0}
+.ros-subtabs button{border:0;background:transparent;padding:12px 14px;font-size:13px;color:#6e6b7b;border-bottom:2px solid transparent;font-weight:600;white-space:nowrap}
+.ros-subtabs button.active{color:#37b5c1;border-bottom-color:#37b5c1}
+.ros-subtabs button:hover{color:#37b5c1}
+.ros-subpane{display:none;padding:18px}
+.ros-subpane.active{display:block}
+.ros-form-row{margin-bottom:14px}
+.ros-form-row label{font-size:12px;color:#6e6b7b;margin-bottom:5px;display:block}
+.ros-form-row .form-control,.ros-form-row .custom-select{border-radius:8px;border-color:#dae1e7;font-size:13px}
+.ros-hint{font-size:12px;color:#b9b9c3;margin-top:4px}
+.ros-switch{display:flex;align-items:center;gap:10px;padding:9px 0}
+.ros-switch .custom-control{margin:0}
+.ros-section-title{font-size:13px;font-weight:700;color:#5e5873;margin:0 0 10px;display:flex;align-items:center;gap:7px}
+.ros-section-title:before{content:"";width:3px;height:14px;border-radius:2px;background:#37b5c1;display:inline-block}
+.ros-codebox{background:#283046;color:#dae1e7;border-radius:10px;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;overflow:auto;word-break:break-all}
+.ros-alert{border-radius:10px;padding:12px 16px;font-size:13px;margin-bottom:14px;border:1px solid transparent}
+.ros-alert.info{background:#e8f7f8;border-color:#d0eff1;color:#2f99a3}
+.ros-alert.warn{background:#fff8e8;border-color:#ffe9b8;color:#b76e00}
+.ros-alert.danger{background:#fff0f0;border-color:#ffd6d6;color:#bf3b3b}
+.ros-upload-list{max-height:320px;overflow:auto;margin-top:12px}
+.ros-upload-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #ebe9f1}
+.ros-upload-item .ros-up-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.ros-upload-item .ros-up-status{font-size:12px;color:#6e6b7b;white-space:nowrap}
+.ros-upload-item .ros-up-bar{height:5px;background:#ebe9f1;border-radius:99px;overflow:hidden;margin-top:5px}
+.ros-upload-item .ros-up-bar>span{display:block;height:100%;background:#37b5c1;width:0}
+.ros-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ros-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ros-kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #ebe9f1;font-size:13px}
+.ros-kv:last-child{border-bottom:0}
+.ros-kv .k{color:#6e6b7b}
+.ros-kv .v{color:#5e5873;font-weight:600;text-align:right;word-break:break-all}
+.ros-preview{text-align:center;background:#283046;border-radius:10px;padding:8px;min-height:220px;display:flex;align-items:center;justify-content:center}
+.ros-preview img,.ros-preview video{max-width:100%;max-height:68vh;border-radius:6px}
+.ros-preview audio{width:100%}
+.ros-preview iframe{width:100%;height:68vh;border:0;background:#fff;border-radius:6px}
+.ros-preview pre{color:#dae1e7;text-align:left;width:100%;max-height:68vh;overflow:auto;margin:0;padding:10px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.ros-chart-box{position:relative;width:100%}
+.ros-chart-box canvas{display:block;width:100%}
+.ros-chart-tip{position:absolute;pointer-events:none;background:rgba(31,38,55,.94);color:#fff;font-size:12px;border-radius:7px;padding:6px 9px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:5}
+.ros-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#6e6b7b}
+.ros-legend span{display:inline-flex;align-items:center;gap:5px}
+.ros-legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.ros-pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:12px 18px;border-top:1px solid #ebe9f1}
+.ros-pager .btn{font-size:12px;padding:4px 10px}
+.ros-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed #ebe9f1}
+.ros-list-item:last-child{border-bottom:0}
+.ros-mini{font-size:11px;color:#b9b9c3}
+.ros-nowrap{white-space:nowrap}
+.ros-clickable{cursor:pointer}
+.ros-dropdown .dropdown-item{font-size:13px;cursor:pointer}
+.ros-dropdown .dropdown-item i{width:16px;display:inline-block;margin-right:6px}
+.ros-loading{display:inline-block;width:14px;height:14px;border:2px solid #dae1e7;border-top-color:#37b5c1;border-radius:50%;animation:ros-spin .7s linear infinite;vertical-align:-2px}
+@keyframes ros-spin{to{transform:rotate(360deg)}}
+.ros-hidden{display:none!important}
+.ros-scroll-x{overflow-x:auto}
+.ros-progress-mini{height:5px;border-radius:99px;background:#ebe9f1;overflow:hidden;width:100%;min-width:80px}
+.ros-progress-mini>span{display:block;height:100%;background:#37b5c1;border-radius:99px}
+.ros-tag{display:inline-block;background:#f3f2f7;border:1px solid #ebe9f1;color:#6e6b7b;border-radius:6px;padding:1px 7px;font-size:11px;margin:2px 4px 2px 0}
+.ros-modal .modal-content{border:0;border-radius:14px;box-shadow:0 20px 60px rgba(20,35,70,.2)}
+.ros-modal .modal-header{border-bottom:1px solid #ebe9f1;padding:16px 20px}
+.ros-modal .modal-title{font-size:16px;font-weight:700;color:#5e5873}
+.ros-modal .modal-body{padding:18px 20px}
+.ros-modal .modal-footer{border-top:1px solid #ebe9f1;padding:12px 20px}
+.ros-color-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+@media (max-width:768px){.ros-grid2,.ros-grid3{grid-template-columns:1fr}.ros-hero .ros-hero-actions{position:static;margin-top:12px}.ros-table .ros-name .ros-name-text{max-width:180px}.ros-keyrow{flex-wrap:wrap}.ros-keyrow label{width:100%;flex:auto}}
+
+.ros-wrap .btn-primary{background-color:#37b5c1;border-color:#37b5c1}
+.ros-wrap .btn-primary:hover,.ros-wrap .btn-primary:focus,.ros-wrap .btn-primary:active{background-color:#2f99a3;border-color:#2c9099}
+.ros-wrap .btn-outline-primary{color:#37b5c1;border-color:#37b5c1}
+.ros-wrap .btn-outline-primary:hover,.ros-wrap .btn-outline-primary:focus{background-color:#37b5c1;border-color:#37b5c1;color:#fff}
+.ros-wrap a{color:#37b5c1}
+.ros-wrap a:hover{color:#2f99a3}
+.nav-tabs-custom.ros-console-nav{border-bottom:1px solid #ebe9f1}
+.nav-tabs-custom.ros-console-nav .nav-link{color:#6e6b7b;font-weight:500}
+.nav-tabs-custom.ros-console-nav .nav-link:hover{color:#37b5c1}
+.nav-tabs-custom.ros-console-nav .nav-link.active{color:#37b5c1;border-color:transparent transparent #37b5c1}
+.nav-tabs-custom.ros-bucket-global-nav{border-bottom:1px solid #ebe9f1;padding:0 6px;background:#fff;border-radius:.428rem .428rem 0 0;display:flex;flex-wrap:wrap}
+.nav-tabs-custom.ros-bucket-global-nav .nav-link{color:#6e6b7b;font-weight:500;padding:.75rem 1rem;border:0;border-bottom:2px solid transparent;background:transparent}
+.nav-tabs-custom.ros-bucket-global-nav .nav-link:hover{color:#37b5c1;border-bottom-color:transparent}
+.nav-tabs-custom.ros-bucket-global-nav .nav-link.active{color:#37b5c1;border-bottom-color:#37b5c1;background:transparent}
+.nav-tabs-custom.ros-bucket-global-nav .ros-bucket-nav-return{color:#ea5455}
+.nav-tabs-custom.ros-bucket-global-nav .nav-link i{font-size:15px;vertical-align:-2px}
+.ros-modal .btn-primary{background-color:#37b5c1;border-color:#37b5c1}
+.ros-modal .btn-primary:hover,.ros-modal .btn-primary:focus{background-color:#2f99a3;border-color:#2c9099}
+.ros-modal .nav-tabs .nav-link.active{color:#37b5c1;border-color:transparent transparent #37b5c1}
+.ros-modal .nav-tabs .nav-link{color:#6e6b7b}
+.ros-seg{display:inline-flex;align-items:center}
+.ros-seg .btn{border-radius:0;margin-left:-1px;font-size:12px;padding:4px 10px}
+.ros-seg .btn:first-child{border-radius:.25rem 0 0 .25rem;margin-left:0}
+.ros-seg .btn:last-child{border-radius:0 .25rem .25rem 0}
+.ros-seg .btn.active{z-index:1}
+.ros-upload-pick-list{max-height:220px;overflow:auto;border:1px solid #ebe9f1;border-radius:.25rem;padding:0 10px;margin-top:8px;background:#fff}
+.ros-upload-pick-list .ros-list-item{padding:8px 0}
+.ros-ellipsis{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ros-grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:1200px){.ros-grid5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){.ros-grid5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ros-console-breadcrumb{font-size:13px;color:#6e6b7b;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ros-console-breadcrumb a{color:#37b5c1;text-decoration:none}
+.ros-console-breadcrumb .sep{color:#b9b9c3}
+@media(max-width:991px){.ros-wrap{padding:10px}}
+</style>
+
+<script>
+(function () {
+  if (window.ROS_CORE_LOADED) { return; }
+  window.ROS_CORE_LOADED = true;
+
+  var ROS = window.ROS = window.ROS || {};
+  ROS.apiUrl = window.ROS_API_URL || '';
+  ROS.hostid = window.ROS_HOSTID || 0;
+  ROS.state = { instance: null, buckets: null, s3: null };
+  try { $('.nav-tabs-custom').addClass('ros-console-nav'); } catch (e) {}
+
+  /* ------------------------- 基础请求 ------------------------- */
+  ROS.api = function (func, data) {
+    var payload = data || {};
+    payload.func = func;
+    payload._t = Date.now();
+    return new Promise(function (resolve, reject) {
+      $.ajax({
+        url: ROS.apiUrl,
+        type: 'POST',
+        data: payload,
+        dataType: 'json',
+        cache: false
+      }).done(function (res) {
+        if (res && (res.status === 200 || res.status === 'success')) {
+          resolve(res);
+        } else {
+          reject(new Error((res && (res.msg || res.message)) || '操作失败'));
+        }
+      }).fail(function (xhr) {
+        var msg = '网络错误';
+        if (xhr && xhr.status === 403) { msg = '登录状态已失效，请刷新页面'; }
+        else if (xhr && xhr.status === 404) { msg = '接口不存在，请检查模块是否安装完整'; }
+        else if (xhr && xhr.status >= 500) { msg = '服务器错误（' + xhr.status + '）'; }
+        reject(new Error(msg));
+      });
+    });
+  };
+
+  ROS.apiForm = function (func, formData) {
+    formData.append('func', func);
+    formData.append('_t', Date.now());
+    return new Promise(function (resolve, reject) {
+      $.ajax({
+        url: ROS.apiUrl,
+        type: 'POST',
+        data: formData,
+        dataType: 'json',
+        processData: false,
+        contentType: false,
+        cache: false,
+        timeout: 600000
+      }).done(function (res) {
+        if (res && (res.status === 200 || res.status === 'success')) {
+          resolve(res);
+        } else {
+          reject(new Error((res && (res.msg || res.message)) || '操作失败'));
+        }
+      }).fail(function (xhr) {
+        reject(new Error(xhr && xhr.status ? '网络错误（' + xhr.status + '）' : '网络错误'));
+      });
+    });
+  };
+
+  /* ------------------------- 格式化 ------------------------- */
+  ROS.esc = function (s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+  ROS.bytes = function (n) {
+    n = Number(n || 0);
+    if (!isFinite(n) || n <= 0) { return '0 B'; }
+    var u = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    var i = Math.floor(Math.log(n) / Math.log(1024));
+    i = Math.min(i, u.length - 1);
+    var v = n / Math.pow(1024, i);
+    return (i === 0 ? v.toFixed(0) : v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)) + ' ' + u[i];
+  };
+  ROS.speed = function (n) { return ROS.bytes(n) + '/s'; };
+  ROS.num = function (n) {
+    n = Number(n || 0);
+    if (n >= 1e9) { return (n / 1e9).toFixed(2) + 'B'; }
+    if (n >= 1e6) { return (n / 1e6).toFixed(2) + 'M'; }
+    if (n >= 1e3) { return (n / 1e3).toFixed(1) + 'K'; }
+    return String(Math.round(n));
+  };
+  ROS.date = function (v, withTime) {
+    if (v === null || v === undefined || v === '') { return '-'; }
+    var d;
+    if (typeof v === 'number' || /^\d+$/.test(String(v))) {
+      var n = Number(v);
+      d = new Date(n < 1e12 ? n * 1000 : n);
+    } else {
+      d = new Date(String(v).replace(' ', 'T'));
+    }
+    if (isNaN(d.getTime())) { return String(v); }
+    var p = function (x) { return x < 10 ? '0' + x : x; };
+    var s = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    if (withTime !== false) { s += ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+    return s;
+  };
+  ROS.ago = function (v) {
+    var d;
+    if (typeof v === 'number' || /^\d+$/.test(String(v))) {
+      var n = Number(v); d = new Date(n < 1e12 ? n * 1000 : n);
+    } else { d = new Date(String(v).replace(' ', 'T')); }
+    if (isNaN(d.getTime())) { return '-'; }
+    var s = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (s < 60) { return '刚刚'; }
+    if (s < 3600) { return Math.floor(s / 60) + ' 分钟前'; }
+    if (s < 86400) { return Math.floor(s / 3600) + ' 小时前'; }
+    if (s < 86400 * 30) { return Math.floor(s / 86400) + ' 天前'; }
+    return ROS.date(v);
+  };
+
+  /* ------------------------- 提示 / 确认 ------------------------- */
+  ROS.toast = function (type, msg) {
+    var map = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+    if (window.toastr) {
+      try {
+        toastr.options = toastr.options || {};
+        toastr.options.escapeHtml = true;
+        toastr.options.closeButton = true;
+      } catch (e) {}
+      toastr[map[type] || 'info'](msg);
+    } else if (type === 'error') { console.error(msg); }
+    else { console.log(msg); }
+  };
+  ROS.confirm = function (title, text, okText) {
+    if (window.Swal) {
+      return Swal.fire({
+        icon: 'warning',
+        title: title || '确认操作',
+        text: text || '',
+        confirmButtonText: okText || '确定',
+        cancelButtonText: '取消',
+        showCancelButton: true,
+        confirmButtonColor: '#37b5c1',
+        cancelButtonColor: '#6e6b7b',
+        reverseButtons: true,
+        focusCancel: true
+      }).then(function (r) { return !!(r && (r.isConfirmed || r.value)); });
+    }
+    return Promise.resolve(window.confirm((title || '确认操作') + (text ? '\n' + text : '')));
+  };
+  ROS.copy = function (text) {
+    var done = function () { ROS.toast('success', '已复制到剪贴板'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { ROS.copyFallback(text, done); });
+    } else { ROS.copyFallback(text, done); }
+  };
+  ROS.copyFallback = function (text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { ROS.toast('error', '复制失败'); }
+    document.body.removeChild(ta);
+  };
+  ROS.spin = function (label) {
+    return '<span class="ros-loading"></span> <span class="ros-muted">' + ROS.esc(label || '加载中...') + '</span>';
+  };
+
+  /* ------------------------- 弹窗 ------------------------- */
+  ROS.modal = function (opts) {
+    opts = opts || {};
+    var id = 'ros-dyn-modal';
+    $('#' + id).remove();
+    var size = 'modal-dialog-centered' + (opts.size ? ' modal-' + opts.size : '');
+    var html = '' +
+      '<div class="modal fade ros-modal" id="' + id + '" tabindex="-1" role="dialog">' +
+      '<div class="modal-dialog ' + size + '" role="document"><div class="modal-content">' +
+      '<div class="modal-header"><h5 class="modal-title">' + ROS.esc(opts.title || '') + '</h5>' +
+      '<button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>' +
+      '<div class="modal-body">' + (opts.body || '') + '</div>' +
+      '<div class="modal-footer">' +
+      (opts.cancelText === false ? '' : '<button type="button" class="btn btn-outline-secondary" data-dismiss="modal">' + ROS.esc(opts.cancelText || '关闭') + '</button>') +
+      (opts.okText === false ? '' : '<button type="button" class="btn btn-primary" id="ros-modal-ok">' + ROS.esc(opts.okText || '确定') + '</button>') +
+      '</div></div></div></div>';
+    var $el = $(html).appendTo(document.body);
+    var api = {
+      el: $el,
+      $: function (sel) { return $el.find(sel); },
+      close: function () { $el.modal('hide'); },
+      setLoading: function (b) {
+        var $btn = $el.find('#ros-modal-ok');
+        if (b) { $btn.data('old', $btn.html()).prop('disabled', true).html('<span class="ros-loading"></span> 处理中'); }
+        else { $btn.prop('disabled', false).html($btn.data('old') || '确定'); }
+      }
+    };
+    $el.on('click', '#ros-modal-ok', function () {
+      if (typeof opts.onOk === 'function') { opts.onOk(api); }
+      else { api.close(); }
+    });
+    $el.on('hidden.bs.modal', function () { $el.remove(); });
+    $el.modal({ backdrop: 'static', keyboard: false });
+    $el.modal('show');
+    if (opts.onShown) { $el.on('shown.bs.modal', function () { opts.onShown(api); }); }
+    return api;
+  };
+
+  /* ------------------------- 文件类型 ------------------------- */
+  ROS.fileKind = function (name) {
+    var ext = String(name || '').split('.').pop().toLowerCase();
+    if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico', 'avif'].indexOf(ext) >= 0) { return 'image'; }
+    if (['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v'].indexOf(ext) >= 0) { return 'video'; }
+    if (['mp3', 'wav', 'ogg', 'flac', 'aac', 'm4a'].indexOf(ext) >= 0) { return 'audio'; }
+    if (ext === 'pdf') { return 'pdf'; }
+    if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'iso'].indexOf(ext) >= 0) { return 'archive'; }
+    if (['txt', 'md', 'html', 'htm', 'css', 'js', 'json', 'xml', 'csv', 'log', 'yml', 'yaml', 'ini', 'conf', 'sh', 'py', 'php', 'java', 'go', 'rs', 'sql', 'ts'].indexOf(ext) >= 0) { return 'text'; }
+    return 'other';
+  };
+  ROS.kindLabel = function (name, isFolder) {
+    if (isFolder) { return '文件夹'; }
+    var kind = ROS.fileKind(name);
+    var map = { image: '图片', video: '视频', audio: '音频', pdf: 'PDF', text: '文本', archive: '压缩包', other: '文件' };
+    return map[kind] || '文件';
+  };
+  ROS.fileIcon = function (name, isFolder) {
+    if (isFolder) { return { cls: 'folder', icon: 'bx bx-folder' }; }
+    var kind = ROS.fileKind(name);
+    var map = {
+      image: 'bx bx-image', video: 'bx bx-video', audio: 'bx bx-music', pdf: 'bx bx-file-blank',
+      text: 'bx bx-file', archive: 'bx bx-archive', other: 'bx bx-file-blank'
+    };
+    return { cls: kind, icon: map[kind] || 'bx bx-file' };
+  };
+  ROS.statusBadge = function (status) {
+    var s = String(status || '').toLowerCase();
+    if (s === 'running') { return '<span class="ros-badge green"><i class="bx bx-play-circle"></i>运行中</span>'; }
+    if (s === 'stopped') { return '<span class="ros-badge red"><i class="bx bx-stop-circle"></i>已停止</span>'; }
+    if (s === 'expired') { return '<span class="ros-badge red"><i class="bx bx-error-circle"></i>已过期</span>'; }
+    if (s === 'creating' || s === 'processing') { return '<span class="ros-badge orange"><i class="bx bx-time"></i>处理中</span>'; }
+    if (s === 'suspended' || s === 'banned') { return '<span class="ros-badge red">已暂停</span>'; }
+    return '<span class="ros-badge gray">' + ROS.esc(status || '未知') + '</span>';
+  };
+
+  /* ------------------------- 折线图 ------------------------- */
+  ROS.chart = function (canvas, opts) {
+    if (!canvas) { return { update: function () {}, destroy: function () {} }; }
+    var ctx = canvas.getContext('2d');
+    var state = { opts: opts || {}, hover: -1 };
+    var tip = document.createElement('div');
+    tip.className = 'ros-chart-tip';
+    canvas.parentNode.style.position = 'relative';
+    canvas.parentNode.appendChild(tip);
+
+    function dataMax() {
+      var max = 0;
+      (state.opts.series || []).forEach(function (s) {
+        (s.data || []).forEach(function (v) { if (isFinite(v) && v > max) { max = v; } });
+      });
+      if (max <= 0) { return 1; }
+      var pow = Math.pow(10, Math.floor(Math.log(max) / Math.LN10));
+      var n = max / pow;
+      var step = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
+      return step * pow;
+    }
+    function draw() {
+      var dpr = window.devicePixelRatio || 1;
+      var w = canvas.clientWidth || 600;
+      var h = state.opts.height || 230;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var padL = 48, padR = 12, padT = 14, padB = 26;
+      var iw = Math.max(10, w - padL - padR), ih = Math.max(10, h - padT - padB);
+      var max = dataMax();
+      var series = state.opts.series || [];
+      var labels = state.opts.labels || [];
+      var n = labels.length;
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = '#b9b9c3';
+      ctx.strokeStyle = '#ebe9f1';
+      ctx.lineWidth = 1;
+      for (var g = 0; g <= 4; g++) {
+        var y = padT + ih - ih * g / 4;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + iw, y); ctx.stroke();
+        var val = max * g / 4;
+        var label = state.opts.format ? state.opts.format(val) : ROS.num(val);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, padL - 8, y);
+      }
+      if (!n) {
+        ctx.textAlign = 'center'; ctx.fillStyle = '#b9b9c3';
+        ctx.fillText('暂无数据', padL + iw / 2, padT + ih / 2);
+        return;
+      }
+      var stepX = n > 1 ? iw / (n - 1) : 0;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      var tickCount = Math.min(5, n);
+      for (var t = 0; t < tickCount; t++) {
+        var idx = Math.round(t * (n - 1) / Math.max(1, tickCount - 1));
+        var x = padL + stepX * idx;
+        ctx.fillStyle = '#b9b9c3';
+        ctx.fillText(state.opts.labelFormat ? state.opts.labelFormat(labels[idx]) : String(labels[idx] || ''), x, padT + ih + 7);
+      }
+      series.forEach(function (s, si) {
+        var color = s.color || ['#37b5c1', '#28c76f', '#ff9f43', '#ea5455'][si % 4];
+        var pts = [];
+        (s.data || []).forEach(function (v, i) {
+          var x = padL + stepX * i;
+          var y = padT + ih - (Math.max(0, Number(v) || 0) / max) * ih;
+          pts.push([x, y]);
+        });
+        if (!pts.length) { return; }
+        if (si === 0 && state.opts.area !== false) {
+          var grad = ctx.createLinearGradient(0, padT, 0, padT + ih);
+          grad.addColorStop(0, 'rgba(91,140,255,.22)');
+          grad.addColorStop(1, 'rgba(91,140,255,0)');
+          ctx.beginPath(); ctx.moveTo(pts[0][0], padT + ih);
+          pts.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+          ctx.lineTo(pts[pts.length - 1][0], padT + ih); ctx.closePath();
+          ctx.fillStyle = grad; ctx.fill();
+        }
+        ctx.beginPath();
+        pts.forEach(function (p, i) { if (i === 0) { ctx.moveTo(p[0], p[1]); } else { ctx.lineTo(p[0], p[1]); } });
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+        if (n <= 2) {
+          pts.forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill(); });
+        }
+      });
+      state.geo = { padL: padL, padT: padT, iw: iw, ih: ih, stepX: stepX, n: n, max: max };
+    }
+    function onMove(e) {
+      if (!state.geo) { return; }
+      var rect = canvas.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      var g = state.geo;
+      var idx = Math.round((x - g.padL) / (g.stepX || 1));
+      idx = Math.max(0, Math.min(g.n - 1, idx));
+      state.hover = idx;
+      draw();
+      var series = state.opts.series || [];
+      var labels = state.opts.labels || [];
+      var html = '<b>' + ROS.esc(state.opts.labelFormat ? state.opts.labelFormat(labels[idx]) : labels[idx]) + '</b>';
+      series.forEach(function (s) {
+        var v = (s.data || [])[idx];
+        html += '<br><span style="color:' + (s.color || '#37b5c1') + '">●</span> ' + ROS.esc(s.name || '') + '：' + ROS.esc(state.opts.format ? state.opts.format(v) : ROS.num(v));
+      });
+      tip.innerHTML = html;
+      tip.style.display = 'block';
+      tip.style.left = (g.padL + g.stepX * idx) + 'px';
+      tip.style.top = (e.clientY - rect.top) + 'px';
+    }
+    function onLeave() { state.hover = -1; tip.style.display = 'none'; draw(); }
+    canvas.addEventListener('mousemove', onMove);
+    canvas.addEventListener('mouseleave', onLeave);
+    var ro = null;
+    if (window.ResizeObserver) { ro = new ResizeObserver(function () { draw(); }); ro.observe(canvas.parentNode); }
+    else { window.addEventListener('resize', draw); }
+    setTimeout(draw, 0);
+    return {
+      update: function (newOpts) {
+        if (newOpts) { state.opts = newOpts; }
+        draw();
+      },
+      destroy: function () {
+        canvas.removeEventListener('mousemove', onMove);
+        canvas.removeEventListener('mouseleave', onLeave);
+        if (ro) { ro.disconnect(); }
+        tip.remove();
+      }
+    };
+  };
+
+  /* ------------------------- 其他 ------------------------- */
+  ROS.empty = function (text, icon) {
+    return '<div class="ros-empty"><i class="' + (icon || 'bx bx-folder-open') + '"></i><div>' + ROS.esc(text || '暂无数据') + '</div></div>';
+  };
+  ROS.usageBar = function (used, total) {
+    var p = total > 0 ? Math.min(100, used / total * 100) : 0;
+    var cls = p >= 95 ? 'danger' : p >= 80 ? 'warn' : '';
+    return '<div class="ros-progress ' + cls + '"><span style="width:' + p.toFixed(1) + '%"></span></div>';
+  };
+  ROS.debounce = function (fn, wait) {
+    var t; return function () { var args = arguments, self = this; clearTimeout(t); t = setTimeout(function () { fn.apply(self, args); }, wait || 300); };
+  };
+  ROS.param = function (name) {
+    var m = new RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+  };
+  ROS.ensureInstance = function () {
+    if (ROS.state.instance) { return Promise.resolve(ROS.state.instance); }
+    return ROS.api('get_instance').then(function (res) {
+      ROS.state.instance = res.data.instance;
+      ROS.state.s3 = res.data.s3;
+      return res.data.instance;
+    });
+  };
+})();
+</script>

@@ -1,0 +1,1727 @@
+<script>
+window.ROS_API_URL = "{$MODULE_CUSTOM_API}";
+window.ROS_HOSTID = {$HOSTID};
+window.ROS_ASSETS = "{$ROS_ASSETS}";
+window.ROS_VERSION = "{$ROS_VERSION}";
+</script>
+{$ROS_COMMON|raw}
+
+<div class="ros-wrap" id="ros-files">
+
+  <!-- ===================== 存储桶列表 ===================== -->
+  <div id="ros-bucket-list-view">
+    <div class="ros-hero">
+      <div class="d-flex align-items-center flex-wrap" style="gap:10px">
+        <h3 class="mb-0">存储桶</h3>
+        <span class="ros-badge blue" id="bl-count">0 个</span>
+      </div>
+      <div class="ros-hero-actions">
+        <button class="btn btn-sm btn-primary" id="bl-create"><i class="bx bx-plus"></i> 创建存储桶</button>
+        <button class="btn btn-sm btn-outline-primary" id="bl-refresh"><i class="bx bx-revision"></i> 刷新</button>
+      </div>
+    </div>
+
+    <div class="ros-card mt-3">
+      <div class="ros-card-hd">
+        <h5><i class="bx bx-list-ul"></i> 我的存储桶</h5>
+        <div class="ros-hd-actions">
+          <div class="ros-search"><i class="bx bx-search"></i><input type="text" id="bl-search" placeholder="搜索桶名"></div>
+        </div>
+      </div>
+      <div class="ros-scroll-x">
+        <table class="ros-table">
+          <thead><tr><th>桶名</th><th>所属主机</th><th>区域</th><th>公共访问</th><th>创建时间</th><th>已用存储</th><th>文件数量</th><th>已用流量</th><th style="width:150px">管理</th></tr></thead>
+          <tbody id="bl-body"><tr><td colspan="9" class="text-center py-4">加载中...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 存储桶详情 ===================== -->
+  <div id="ros-bucket-view" class="ros-hidden">
+    <div class="ros-console-breadcrumb">
+      <a href="javascript:;" id="bv-crumb-root">对象存储</a>
+      <i class="bx bx-chevron-right sep"></i>
+      <span id="bv-crumb-instance">主机</span>
+      <i class="bx bx-chevron-right sep"></i>
+      <b id="bv-crumb-name">存储桶</b>
+    </div>
+
+    <div class="ros-card">
+      <!-- ---------- 文件 ---------- -->
+      <div class="ros-subpane active" id="pane-files">
+        <div class="ros-toolbar">
+          <button class="btn btn-sm btn-primary" id="file-upload-btn"><i class="bx bx-upload"></i> 上传</button>
+          <button class="btn btn-sm btn-outline-primary" id="file-folder-btn"><i class="bx bx-folder-plus"></i> 创建文件夹</button>
+          <button class="btn btn-sm btn-outline-secondary" id="file-refresh" title="刷新"><i class="bx bx-revision"></i></button>
+          <div class="dropdown ros-hidden" id="file-batch-wrap">
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown"><i class="bx bx-list-ul"></i> 批量操作 (<span id="file-selected-count">0</span>)</button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" href="javascript:;" id="file-batch-download"><i class="bx bx-download mr-1"></i>下载</a>
+              <a class="dropdown-item text-danger" href="javascript:;" id="file-batch-delete"><i class="bx bx-trash mr-1"></i>删除</a>
+            </div>
+          </div>
+          <div class="ros-spacer"></div>
+          <div class="ros-search"><i class="bx bx-search"></i><input type="text" id="file-search" placeholder="搜索当前目录"></div>
+        </div>
+        <div class="ros-card-bd pb-2">
+          <div class="ros-breadcrumb" id="file-breadcrumb"></div>
+        </div>
+        <div class="ros-scroll-x" id="file-table-wrap">
+          <table class="ros-table">
+            <thead>
+              <tr>
+                <th style="width:38px"><input type="checkbox" id="file-check-all"></th>
+                <th>名称</th>
+                <th style="width:110px">大小</th>
+                <th style="width:170px">修改日期</th>
+                <th style="width:90px">种类</th>
+                <th style="width:190px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="file-body"><tr><td colspan="6" class="text-center py-4">加载中...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="ros-pager">
+          <div class="d-flex align-items-center" style="gap:6px">
+            <span class="ros-mini">每页展示</span>
+            <select id="file-limit" class="custom-select custom-select-sm" style="width:82px"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select>
+            <span class="ros-mini">条，<span id="file-page-info"></span></span>
+          </div>
+          <div class="d-flex align-items-center" style="gap:6px">
+            <button class="btn btn-sm btn-outline-secondary" id="file-prev"><i class="bx bx-chevron-left"></i> 上一页</button>
+            <button class="btn btn-sm btn-outline-secondary" id="file-next">下一页 <i class="bx bx-chevron-right"></i></button>
+          </div>
+        </div>
+        <input type="file" id="ros-file-input" multiple class="ros-hidden">
+        <input type="file" id="ros-folder-input" webkitdirectory directory multiple class="ros-hidden">
+      </div>
+
+      <!-- ---------- 信息与监控 ---------- -->
+      <div class="ros-subpane" id="pane-info">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="ros-section-title mb-0">存储桶使用详情</div>
+          <button class="btn btn-sm btn-outline-secondary" id="bv-refresh" title="刷新"><i class="bx bx-revision"></i></button>
+        </div>
+        <div class="ros-grid5" id="info-usage-cards"></div>
+        <hr>
+        <div class="row">
+          <div class="col-lg-7">
+            <div class="ros-section-title">基本信息</div>
+            <div id="info-kv"></div>
+            <button class="btn btn-sm btn-outline-danger mt-2" id="bv-delete"><i class="bx bx-trash"></i> 删除桶</button>
+            <hr>
+            <div class="ros-section-title">公共访问</div>
+            <div class="ros-switch">
+              <div class="custom-control custom-switch">
+                <input type="checkbox" class="custom-control-input" id="info-public-toggle">
+                <label class="custom-control-label" for="info-public-toggle">允许匿名读取桶内对象</label>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="ros-section-title">桶访问凭证</div>
+            <div class="ros-keyrow"><label>Access Key</label><span class="ros-keyval" id="info-ak">••••••••••••</span><button class="btn btn-sm btn-outline-secondary" id="info-ak-eye"><i class="bx bx-show"></i></button><button class="btn btn-sm btn-outline-secondary" data-copy="info-ak"><i class="bx bx-copy"></i></button></div>
+            <div class="ros-keyrow"><label>Secret Key</label><span class="ros-keyval" id="info-sk">••••••••</span><button class="btn btn-sm btn-outline-secondary" id="info-eye"><i class="bx bx-show"></i></button><button class="btn btn-sm btn-outline-secondary" data-copy="info-sk-raw"><i class="bx bx-copy"></i></button></div>
+            <div class="ros-keyrow"><label>公网地址</label><span class="ros-keyval" id="info-public-url">-</span><button class="btn btn-sm btn-outline-secondary" data-copy="info-public-url"><i class="bx bx-copy"></i></button></div>
+            <button class="btn btn-sm btn-outline-danger mt-2" id="info-regen"><i class="bx bx-key"></i> 重新生成桶密钥</button>
+            <div id="info-protocols" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 域名管理 ---------- -->
+      <div class="ros-subpane" id="pane-domain">
+        <div class="row">
+          <div class="col-lg-7">
+            <div class="ros-section-title">自定义域名</div>
+            <div class="d-flex" style="gap:8px">
+              <input type="text" class="form-control" id="domain-input" placeholder="输入域名（无需 http:// 开头）">
+              <button class="btn btn-sm btn-primary" id="domain-add" style="white-space:nowrap">添加域名</button>
+            </div>
+            <div id="domain-items" class="mt-2"></div>
+            <div class="ros-hint mb-2 mt-2" id="domain-cname"></div>
+            <div id="domain-ssl-section" class="ros-hidden">
+              <div class="ros-section-title mt-4">HTTPS</div>
+              <div class="ros-switch">
+                <div class="custom-control custom-switch">
+                  <input type="checkbox" class="custom-control-input" id="domain-ssl-enable">
+                  <label class="custom-control-label" for="domain-ssl-enable">启用 HTTPS</label>
+                </div>
+              </div>
+              <div class="ros-switch" id="domain-ssl-force-wrap">
+                <div class="custom-control custom-switch">
+                  <input type="checkbox" class="custom-control-input" id="domain-ssl-force">
+                  <label class="custom-control-label" for="domain-ssl-force">强制 HTTP 跳转 HTTPS</label>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-primary" id="domain-ssl-save"><i class="bx bx-lock"></i> 保存</button>
+            </div>
+          </div>
+          <div class="col-lg-5" id="domain-ssl-status-col">
+            <div class="ros-section-title">证书状态</div>
+            <div id="domain-ssl-status"></div>
+            <div class="ros-section-title mt-3">已匹配证书</div>
+            <div id="domain-certs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 访问控制 ---------- -->
+      <div class="ros-subpane" id="pane-access">
+        <div class="ros-section-title">黑白名单</div>
+        <div class="row">
+          <div class="col-lg-7">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="ip-enable"><label class="custom-control-label" for="ip-enable">启用黑白名单</label></div></div>
+            <div id="ip-fields" class="ros-hidden">
+            <div class="ros-form-row">
+              <label>模式</label>
+              <select class="custom-select" id="ip-mode"><option value="whitelist">白名单</option><option value="blacklist">黑名单</option></select>
+            </div>
+            <div class="ros-form-row"><label>黑白名单列表（每行一个）</label><textarea class="form-control" id="ip-list" rows="4" placeholder="1.2.3.4&#10;10.0.0.0/8"></textarea></div>
+            </div>
+            <button class="btn btn-sm btn-primary mt-2" id="ip-save">保存</button>
+          </div>
+        </div>
+        <hr>
+        <div class="ros-section-title">防盗链</div>
+        <div class="row">
+          <div class="col-lg-7">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="ref-enable"><label class="custom-control-label" for="ref-enable">启用防盗链</label></div></div>
+            <div id="ref-fields" class="ros-hidden">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="ref-bypass"><label class="custom-control-label" for="ref-bypass">放行缺少 Referer 的请求</label></div></div>
+            <div class="ros-form-row"><label>模式</label><select class="custom-select" id="ref-mode"><option value="whitelist">白名单</option><option value="blacklist">黑名单</option></select></div>
+            <div class="ros-form-row"><label>域名黑/白名单列表（每行一个）</label><textarea class="form-control" id="ref-list" rows="4" placeholder="*.example.com&#10;example.com"></textarea></div>
+            </div>
+            <button class="btn btn-sm btn-primary mt-2" id="ref-save">保存</button>
+          </div>
+        </div>
+        <hr>
+        <div id="access-ua-section">
+        <div class="ros-section-title">User-Agent</div>
+        <div class="row">
+          <div class="col-lg-7">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="ua-enable"><label class="custom-control-label" for="ua-enable">启用 User-Agent 限制</label></div></div>
+            <div id="ua-fields" class="ros-hidden">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="ua-bypass"><label class="custom-control-label" for="ua-bypass">放行缺少 User-Agent 的请求</label></div></div>
+            <div class="ros-form-row"><label>模式</label><select class="custom-select" id="ua-mode"><option value="whitelist">白名单</option><option value="blacklist">黑名单</option></select></div>
+            <div class="ros-form-row"><label>黑/白名单列表（每行一个，支持正则）</label><textarea class="form-control" id="ua-list" rows="4" placeholder="Mozilla/5.0&#10;curl/*"></textarea></div>
+            </div>
+            <button class="btn btn-sm btn-primary mt-2" id="ua-save">保存</button>
+          </div>
+        </div>
+        </div>
+        <hr>
+        <div class="ros-section-title">请求速率限制</div>
+        <div class="row">
+          <div class="col-lg-8">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="waf-enable"><label class="custom-control-label" for="waf-enable">启用请求速率限制</label></div></div>
+            <div id="waf-fields" class="ros-hidden">
+            <div class="ros-grid3">
+              <div class="ros-form-row"><label>全局平均每秒请求限制</label><input type="number" class="form-control" id="waf-global-qps" min="10" max="10000"></div>
+              <div class="ros-form-row"><label>单 IP 平均每秒请求限制</label><input type="number" class="form-control" id="waf-perip-qps" min="10" max="5000"></div>
+              <div class="ros-form-row"><label>封禁时长（秒）</label><input type="number" class="form-control" id="waf-block-time" min="10" max="7200"></div>
+            </div>
+            <div id="waf-js-checks">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="waf-global-js"><label class="custom-control-label" for="waf-global-js">开启全局 JS 认证</label></div></div>
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="waf-perip-js"><label class="custom-control-label" for="waf-perip-js">开启单 IP JS 认证</label></div></div>
+            </div>
+            </div>
+            <button class="btn btn-sm btn-primary mt-2" id="waf-save">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 媒体处理 ---------- -->
+      <div class="ros-subpane" id="pane-media"></div>
+
+      <!-- ---------- 数据处理 ---------- -->
+      <div class="ros-subpane" id="pane-data">
+        <div id="sec-gzip">
+        <div class="ros-section-title">压缩</div>
+        <div class="row">
+          <div class="col-lg-7">
+            <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="gzip-enable"><label class="custom-control-label" for="gzip-enable">启用 GZIP 压缩</label></div></div>
+            <div class="ros-hint">开启后将对文本类资源进行 Gzip 压缩，减小传输体积，提升访问速度。</div>
+            <button class="btn btn-sm btn-primary" id="gzip-save">保存</button>
+          </div>
+        </div>
+        <hr>
+        </div>
+        <div id="sec-media">
+        <div class="ros-section-title">媒体处理 <span class="ros-badge orange">Beta</span></div>
+        <div class="row"><div class="col-lg-9">
+          <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="media-enable"><label class="custom-control-label" for="media-enable">启用媒体处理</label></div></div>
+          <div class="ros-alert warn mt-2" style="font-size:12px">目前功能测试中，暂不收费。遇到问题请通过发起工单反馈，正式上线后收费另行通知。</div>
+          <div class="ros-grid3 mt-2" id="media-metrics"></div>
+          <div class="ros-hint mt-2" id="media-desc"></div>
+          <button class="btn btn-sm btn-primary mt-2" id="media-save">保存</button>
+        </div></div>
+        <section class="mt-3">
+          <div class="ros-section-title">缩放与裁剪</div>
+          <div class="ros-scroll-x"><table class="ros-table"><thead><tr><th>参数</th><th>说明</th><th>示例</th></tr></thead><tbody>
+            <tr><td>w</td><td>目标宽度（像素）</td><td>w=200</td></tr>
+            <tr><td>h</td><td>目标高度（像素）</td><td>h=200</td></tr>
+            <tr><td>dpr</td><td>倍率，默认 1；最终尺寸 ≈ w*dpr / h*dpr</td><td>dpr=2</td></tr>
+            <tr><td>mode</td><td>crop（默认，铺满后裁切） / clip（等比装入框内）</td><td>mode=clip</td></tr>
+            <tr><td>pos</td><td>crop 时保留位置：nw, n, ne, w, center, e, sw, s, se</td><td>pos=center</td></tr>
+            <tr><td>rect</td><td>原图自定义裁剪 x,y,w,h（先于缩放）</td><td>rect=10,20,300,200</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="mt-3">
+          <div class="ros-section-title">质量与效果</div>
+          <div class="ros-scroll-x"><table class="ros-table"><thead><tr><th>参数</th><th>说明</th><th>示例</th></tr></thead><tbody>
+            <tr><td>q</td><td>质量 1–100（JPEG/WebP/AVIF；PNG 基本忽略）</td><td>q=80</td></tr>
+            <tr><td>sharp</td><td>锐化强度（有上限，默认 max 10）</td><td>sharp=1</td></tr>
+            <tr><td>blur</td><td>高斯模糊 sigma（有上限，默认 max 50）</td><td>blur=3</td></tr>
+            <tr><td>fmt</td><td>输出格式：jpg/jpeg、png、webp、avif、gif</td><td>fmt=webp</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="mt-3">
+          <div class="ros-section-title">文字水印（静图）</div>
+          <div class="ros-scroll-x"><table class="ros-table"><thead><tr><th>参数</th><th>说明</th><th>默认</th></tr></thead><tbody>
+            <tr><td>txt</td><td>水印文字；支持 b64: + Base64</td><td>—</td></tr>
+            <tr><td>txtsize</td><td>字号</td><td>24</td></tr>
+            <tr><td>txtcolor</td><td>RRGGBB 或 RRGGBBAA</td><td>FFFFFF</td></tr>
+            <tr><td>txtfont</td><td>字体名（容器内可用字体）</td><td>sans</td></tr>
+            <tr><td>txtdissolve</td><td>不透明度 0–100</td><td>100</td></tr>
+            <tr><td>txtpos</td><td>位置（同 pos）</td><td>se</td></tr>
+            <tr><td>txtdx / txtdy</td><td>偏移</td><td>0</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="mt-3">
+          <div class="ros-section-title">图片水印（静图）</div>
+          <div class="ros-scroll-x"><table class="ros-table"><thead><tr><th>参数</th><th>说明</th><th>默认</th></tr></thead><tbody>
+            <tr><td>mark</td><td>水印图路径：相对当前对象目录，或绝对 /bucket/key</td><td>—</td></tr>
+            <tr><td>markw / markh</td><td>水印缩放尺寸</td><td>原尺寸</td></tr>
+            <tr><td>markdissolve</td><td>不透明度 0–100</td><td>100</td></tr>
+            <tr><td>markpos</td><td>位置</td><td>se</td></tr>
+            <tr><td>markdx / markdy</td><td>偏移</td><td>0</td></tr>
+          </tbody></table></div>
+        </section>
+        <section class="mt-3">
+          <div class="ros-section-title">组合示例</div>
+          <pre class="ros-codebox" style="background:#f8f8f8;color:#5e5873"># 2x 裁剪缩略 + WebP
+?w=200&amp;h=200&amp;mode=crop&amp;dpr=2&amp;fmt=webp&amp;q=75
+
+# 先裁一块再缩放到宽 400
+?rect=100,50,800,600&amp;w=400&amp;mode=clip
+
+# 锐化 + 文字水印
+?w=800&amp;sharp=1&amp;txt=RainS3&amp;txtsize=28&amp;txtcolor=FFFFFFCC&amp;txtpos=se&amp;txtdx=-16&amp;txtdy=-16
+
+# 图片水印
+?w=800&amp;mark=/assets/logo.png&amp;markw=120&amp;markdissolve=70&amp;markpos=se</pre>
+        </section>
+        </div>
+        <div class="ros-section-title">生命周期规则</div>
+        <div class="row"><div class="col-lg-9">
+          <div class="d-flex align-items-end flex-wrap" style="gap:8px">
+            <div><label class="ros-mini">对象前缀（留空为整桶）</label><input type="text" class="form-control form-control-sm" id="life-prefix" placeholder="logs/"></div>
+            <div><label class="ros-mini">保留天数</label><input type="number" class="form-control form-control-sm" id="life-days" value="30" min="1" max="1800" style="width:110px"></div>
+            <button class="btn btn-sm btn-primary" id="life-add">添加规则</button>
+            <button class="btn btn-sm btn-outline-secondary" id="life-refresh"><i class="bx bx-revision"></i></button>
+          </div>
+          <div id="life-list" class="mt-2"></div>
+        </div></div>
+        <hr>
+        <div class="ros-section-title">离线下载</div>
+        <div class="row"><div class="col-lg-9">
+          <div class="ros-form-row"><label>文件地址（每行一个，最多 20 个）</label><textarea class="form-control" id="off-urls" rows="3" placeholder="https://example.com/file.zip"></textarea></div>
+          <div class="d-flex align-items-end flex-wrap" style="gap:8px">
+            <div><label class="ros-mini">目标前缀（可选）</label><input type="text" class="form-control form-control-sm" id="off-prefix" placeholder="downloads/"></div>
+            <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="off-force"><label class="custom-control-label" for="off-force">强制覆盖</label></div>
+            <button class="btn btn-sm btn-primary" id="off-add">提交任务</button>
+            <button class="btn btn-sm btn-outline-secondary" id="off-refresh"><i class="bx bx-revision"></i></button>
+          </div>
+          <div id="off-list" class="mt-2"></div>
+        </div></div>
+        <hr>
+        <div class="ros-section-title">数据迁移</div>
+        <div class="row"><div class="col-lg-9">
+          <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="sync-enable"><label class="custom-control-label" for="sync-enable">主动同步</label></div></div>
+          <div id="sync-fields" class="ros-hidden">
+          <div class="ros-grid2">
+            <div class="ros-form-row"><label>源端 Endpoint</label><input type="text" class="form-control" id="sync-endpoint" placeholder="https://s3.us-east-1.amazonaws.com"></div>
+            <div class="ros-form-row"><label>源端桶名</label><input type="text" class="form-control" id="sync-bucket"></div>
+            <div class="ros-form-row"><label>源端 Access Key</label><input type="text" class="form-control" id="sync-ak"></div>
+            <div class="ros-form-row"><label>源端 Secret Key</label><input type="password" class="form-control" id="sync-sk"></div>
+            <div class="ros-form-row"><label>源端 Region（可选）</label><input type="text" class="form-control" id="sync-region" value="us-east-1"></div>
+            <div class="ros-form-row"><label>对象前缀（可选）</label><input type="text" class="form-control" id="sync-prefix"></div>
+          </div>
+          <div class="custom-control custom-checkbox mb-1"><input type="checkbox" class="custom-control-input" id="sync-force"><label class="custom-control-label" for="sync-force">强制覆盖</label></div>
+          <div class="custom-control custom-checkbox mb-2"><input type="checkbox" class="custom-control-input" id="sync-orphans"><label class="custom-control-label" for="sync-orphans">删除目标桶中源端不存在的对象</label></div>
+          <button class="btn btn-sm btn-primary" id="sync-add">提交同步</button>
+          <button class="btn btn-sm btn-outline-secondary" id="sync-refresh"><i class="bx bx-revision"></i></button>
+          </div>
+          <div id="sync-status" class="mt-2"></div>
+          <hr>
+          <div class="ros-section-title">镜像回源</div>
+          <div class="ros-switch"><div class="custom-control custom-switch"><input type="checkbox" class="custom-control-input" id="mirror-enable"><label class="custom-control-label" for="mirror-enable">启用镜像回源</label></div></div>
+          <div id="mirror-fields" class="ros-hidden">
+            <div class="ros-form-row"><label>源站地址</label><input type="text" class="form-control" id="mirror-url" placeholder="https://origin.example.com"></div>
+            <div class="ros-form-row"><label>适用对象前缀（可选）</label><input type="text" class="form-control" id="mirror-prefix" placeholder="images/"></div>
+            <div class="ros-form-row"><label>回源 Host（可选）</label><input type="text" class="form-control" id="mirror-host" placeholder="origin.example.com"></div>
+            <div class="ros-grid2">
+              <div class="ros-form-row"><label>回源 Referer（可选）</label><input type="text" class="form-control" id="mirror-referer"></div>
+              <div class="ros-form-row"><label>回源 User-Agent（可选）</label><input type="text" class="form-control" id="mirror-ua"></div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-primary mt-2" id="mirror-save">保存</button>
+        </div></div>
+      </div>
+
+      <!-- ---------- 热点统计 ---------- -->
+      <div class="ros-subpane" id="pane-stats">
+        <div class="d-flex align-items-end flex-wrap mb-3" style="gap:8px">
+          <div><label class="ros-mini">统计类型</label><select class="custom-select custom-select-sm" id="stats-type"><option value="file">文件（访问次数）</option><option value="file_bytes" selected>文件流量</option><option value="client_ip">客户端 IP</option><option value="referrer">来源页面</option><option value="user_agent">用户代理</option></select></div>
+          <div><label class="ros-mini">时间范围</label><select class="custom-select custom-select-sm" id="stats-duration"><option value="1">最近 1 小时</option><option value="24" selected>最近 1 天</option><option value="72">最近 3 天</option><option value="168">最近 7 天</option></select></div>
+          <div><label class="ros-mini">条数</label><input type="number" class="form-control form-control-sm" id="stats-limit" value="20" min="1" max="200" style="width:90px"></div>
+          <button class="btn btn-sm btn-primary" id="stats-load">查询</button>
+        </div>
+        <div class="ros-scroll-x"><table class="ros-table"><thead><tr><th style="width:60px">#</th><th>对象 / 来源</th><th style="width:180px">数值</th></tr></thead><tbody id="stats-body"><tr><td colspan="3" class="text-center py-4 ros-muted">点击查询加载数据</td></tr></tbody></table></div>
+      </div>
+
+      <!-- ---------- 访问日志 ---------- -->
+      <div class="ros-subpane" id="pane-logs">
+        <div class="row">
+          <div class="col-lg-5">
+            <div class="ros-section-title">创建日志导出任务</div>
+            <div class="ros-form-row"><label>开始时间</label><input type="datetime-local" class="form-control" id="log-from"></div>
+            <div class="ros-form-row"><label>结束时间</label><input type="datetime-local" class="form-control" id="log-to"></div>
+            <div class="ros-form-row"><label>格式</label><select class="custom-select" id="log-format"><option value="json">JSON</option><option value="logfmt">logfmt</option></select></div>
+            <button class="btn btn-sm btn-primary" id="log-add"><i class="bx bx-plus"></i> 创建任务</button>
+            <button class="btn btn-sm btn-outline-secondary" id="log-refresh"><i class="bx bx-revision"></i></button>
+          </div>
+          <div class="col-lg-7">
+            <div class="ros-section-title">导出任务</div>
+            <div id="log-list"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 上传弹窗 -->
+<div class="modal fade ros-modal" id="ros-upload-modal" tabindex="-1" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="bx bx-cloud-upload"></i> 上传文件</h5></div>
+      <div class="modal-body">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="ros-small ros-muted" id="up-summary">准备上传...</div>
+          <div class="ros-small ros-muted" id="up-speed"></div>
+        </div>
+        <div class="ros-progress"><span id="up-total-bar" style="width:0"></span></div>
+        <div class="ros-upload-list" id="up-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" id="up-cancel">取消上传</button>
+        <button class="btn btn-primary ros-hidden" id="up-done" data-dismiss="modal">完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var F = {
+    buckets: [],
+    bucket: null,
+    sslCerts: [],
+    sslStatus: null,
+    domainList: [],
+    s3: null,
+    prefix: '',
+    files: [],
+    folders: [],
+    nextToken: '',
+    history: [''],
+    historyIndex: 0,
+    selected: {},
+    loading: false,
+    searchTimer: null,
+    chunkBytes: 5 * 1024 * 1024,
+    limit: 100,
+    s3Ready: false,
+    s3Error: '',
+    isCeph: false,
+    instanceIsCeph: false,
+    regionText: '',
+    connections: {},
+    cnameTarget: '',
+    navReplaced: false,
+    navHtml: '',
+    publicUrl: '',
+    chart: null,
+    tab: 'files',
+    loaded: { info: false, data: false, stats: false, logs: false }
+  };
+  var skVisible = false;
+  var infoAkVisible = false;
+
+  // 控制台布局：把压缩放到访问控制，把媒体处理独立成 tab
+  $('#sec-gzip').appendTo('#pane-access');
+  $('#sec-media').appendTo('#pane-media');
+
+  function usage(b) { return (b && b.UsageData) || {}; }
+  function bucketUrl(b) {
+    var ep = (ROS.state.s3 && ROS.state.s3.endpoint) || '';
+    if (!ep) { return ''; }
+    return 'https://' + b.name + '.' + ep.replace(/^https?:\/\//, '');
+  }
+
+  /* ========================= 存储桶列表 ========================= */
+  function loadBuckets() {
+    $('#bl-body').html('<tr><td colspan="9" class="text-center py-4">' + ROS.spin() + '</td></tr>');
+    ROS.api('get_buckets').then(function (res) {
+      F.buckets = res.data.buckets || [];
+      F.instanceIsCeph = !!res.data.is_ceph;
+      F.regionText = res.data.region_text || '';
+      ROS.state.instance = res.data.instance;
+      ROS.state.s3 = res.data.s3;
+      renderBuckets();
+      var pending = 0;
+      try { pending = parseInt(localStorage.getItem('ros_open_bucket') || '0', 10); localStorage.removeItem('ros_open_bucket'); } catch (e) {}
+      if (pending > 0) { openBucket(pending); }
+    }).catch(function (e) {
+      $('#bl-body').html('<tr><td colspan="9"><div class="ros-alert danger m-3">' + ROS.esc(e.message) + '</div></td></tr>');
+    });
+  }
+  var sdkLoading = false;
+  var sdkFailed = false;
+  var sdkQueue = [];
+
+  function loadSdk(cb) {
+    if (window.RainyunS3) { cb(); return; }
+    if (sdkFailed) { cb(); return; }
+    sdkQueue.push(cb);
+    if (sdkLoading) { return; }
+    sdkLoading = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = (window.ROS_ASSETS || '') + '/s3.js?v=' + encodeURIComponent(window.ROS_VERSION || '1.1.0');
+    s.onload = function () {
+      sdkLoading = false;
+      var q = sdkQueue; sdkQueue = [];
+      q.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+    };
+    s.onerror = function () {
+      sdkLoading = false;
+      sdkFailed = true;
+      F.s3Error = 'S3 浏览器 SDK 加载失败，请检查 assets/s3.js 是否存在且可访问';
+      var q = sdkQueue; sdkQueue = [];
+      q.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
+    };
+    document.head.appendChild(s);
+  }
+
+  function requireS3() {
+    if (window.RainyunS3) { return true; }
+    ROS.toast('warning', 'S3 客户端正在加载，请稍候再试');
+    return false;
+  }
+
+  function initS3() {
+    F.s3Ready = false;
+    F.s3Error = '';
+    if (typeof RainyunS3 === 'undefined') {
+      F.s3Error = 'S3 浏览器 SDK 未加载，请检查模块 assets/s3.js 是否存在';
+      return false;
+    }
+    var s3 = F.s3 || {};
+    var ak = (F.bucket && F.bucket.access_key) || s3.access_key || '';
+    var sk = (F.bucket && F.bucket.secret_key) || s3.secret_key || '';
+    try {
+      RainyunS3.init({
+        endpoint: s3.endpoint,
+        region: s3.region,
+        accessKey: ak,
+        secretKey: sk,
+        bucket: F.bucket && F.bucket.name,
+        chunkSize: F.chunkBytes
+      });
+      F.s3Ready = true;
+      return true;
+    } catch (e) {
+      F.s3Error = s3Msg(e);
+      return false;
+    }
+  }
+
+  function s3Msg(e) {
+    var m = (e && e.message) ? e.message : String(e || '未知错误');
+    if (/Failed to fetch|NetworkError|Network error|Load failed|Network request failed|CORS|ERR_FAILED/i.test(m)) {
+      return '无法直连雨云 S3：当前域名（' + (window.location.origin || '') + '）可能不在雨云对象存储的 CORS 允许列表中，或网络被浏览器拦截。原始错误：' + m;
+    }
+    return m;
+  }
+  function renderBuckets() {
+    var kw = ($('#bl-search').val() || '').toLowerCase();
+    var list = F.buckets.filter(function (b) { return !kw || String(b.name).toLowerCase().indexOf(kw) >= 0; });
+    $('#bl-count').text(F.buckets.length + ' 个');
+    if (!list.length) {
+      $('#bl-body').html('<tr><td colspan="9">' + ROS.empty(kw ? '没有匹配的存储桶' : '还没有存储桶，点击右上角创建', 'bx bx-folder') + '</td></tr>');
+      return;
+    }
+    var html = '';
+    list.forEach(function (b) {
+      var u = usage(b);
+      html += '<tr>' +
+        '<td><div class="ros-name"><div class="ros-file-icon folder"><i class="bx bx-folder"></i></div><div class="ros-name-text"><b>' + ROS.esc(b.name) + '</b><div class="ros-mini">' + ROS.esc((b.DomainList || []).join(', ') || '未绑定域名') + '</div></div></div></td>' +
+        '<td class="ros-nowrap">#' + ROS.esc(window.ROS_HOSTID || '-') + '</td>' +
+        '<td class="ros-nowrap">' + ROS.esc(F.regionText || '-') + '</td>' +
+        '<td>' + (b.is_public_access ? '<span class="ros-badge green">公共读</span>' : '<span class="ros-badge gray">私有</span>') + '</td>' +
+        '<td class="ros-nowrap">' + ROS.date(b.create_date, false) + '</td>' +
+        '<td class="ros-nowrap">' + ROS.bytes(u.metrics_usage_total_bytes || 0) + '</td>' +
+        '<td class="ros-nowrap">' + (F.instanceIsCeph ? ROS.num(u.metrics_objects || 0) : '—') + '</td>' +
+        '<td class="ros-nowrap">' + ROS.bytes(u.metrics_sent_bytes || 0) + '</td>' +
+        '<td class="ros-nowrap"><button class="btn btn-sm btn-outline-primary bl-manage" data-id="' + b.id + '" style="font-size:12px;padding:3px 9px">管理</button> ' +
+        '<button class="btn btn-sm btn-outline-danger bl-del" data-id="' + b.id + '" data-name="' + ROS.esc(b.name) + '" style="font-size:12px;padding:3px 9px"><i class="bx bx-trash"></i></button></td>' +
+        '</tr>';
+    });
+    $('#bl-body').html(html);
+  }
+
+  $('#bl-search').on('input', ROS.debounce(renderBuckets, 200));
+  $('#bl-refresh').on('click', loadBuckets);
+  $('#bl-create').on('click', function () {
+    var api = ROS.modal({
+      title: '创建存储桶',
+      body: '' +
+        '<div class="ros-form-row"><label>存储桶名称</label><input type="text" class="form-control" id="new-bucket-name" placeholder="例如：my-bucket"></div>' +
+        '<div class="ros-hint">3-63 位小写字母、数字或连字符，首尾须为字母或数字，不能包含 rainyun / pbs。</div>',
+      okText: '创建',
+      onOk: function (m) {
+        var name = m.$('#new-bucket-name').val().trim().toLowerCase();
+        if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(name)) { ROS.toast('warning', '桶名格式不正确'); return; }
+        m.setLoading(true);
+        ROS.api('create_bucket', { name: name }).then(function (res) {
+          m.close(); ROS.toast('success', res.msg || '创建成功'); loadBuckets();
+        }).catch(function (e) { m.setLoading(false); ROS.toast('error', e.message); });
+      }
+    });
+    setTimeout(function () { api.$('#new-bucket-name').focus(); }, 300);
+  });
+
+  $(document).on('click', '.bl-manage', function () { openBucket($(this).data('id')); });
+  $(document).on('click', '.bl-del', function () {
+    var id = $(this).data('id'), name = $(this).data('name');
+    ROS.confirm('删除存储桶？', '将删除桶「' + name + '」及其所有文件，此操作不可恢复！', '确认删除').then(function (ok) {
+      if (!ok) { return; }
+      ROS.api('delete_bucket', { bucket_id: id }).then(function (res) {
+        ROS.toast('success', res.msg || '删除成功'); loadBuckets();
+      }).catch(function (e) { ROS.toast('error', e.message); });
+    });
+  });
+
+  /* ========================= 打开桶 ========================= */
+  function openBucket(id) {
+    sdkFailed = false;
+    var $filesTab = $('a[href="#module_client_area_files"]');
+    if ($filesTab.length && !$filesTab.hasClass('active')) { $filesTab.trigger('click'); }
+    $('#bl-body').html('<tr><td colspan="9" class="text-center py-4">' + ROS.spin('正在打开存储桶...') + '</td></tr>');
+    ROS.api('get_bucket', { bucket_id: id }).then(function (res) {
+      F.bucket = res.data.bucket;
+      F.isCeph = !!res.data.is_ceph;
+      F.sslCerts = res.data.ssl_certs || [];
+      F.sslStatus = res.data.ssl_status || null;
+      F.s3 = res.data.s3;
+      F.connections = res.data.connections || {};
+      F.cnameTarget = res.data.cname_target || '';
+      ROS.state.s3 = res.data.s3;
+      F.publicUrl = bucketUrl(F.bucket);
+      F.prefix = '';
+      F.history = [''];
+      F.historyIndex = 0;
+      F.loaded = { info: false, media: false, data: false, stats: false, logs: false };
+      $('#ros-bucket-list-view').addClass('ros-hidden');
+      $('#ros-bucket-view').removeClass('ros-hidden');
+      renderBucketHeader();
+      replaceBucketNav();
+      switchTab('files');
+      loadFiles('', '', false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }).catch(function (e) {
+      ROS.toast('error', e.message);
+      loadBuckets();
+    });
+  }
+
+  function renderBucketHeader() {
+    var b = F.bucket || {};
+    $('#bv-crumb-name').text(b.name || '存储桶');
+    $('#bv-crumb-instance').text('主机 #' + (window.ROS_HOSTID || '-'));
+    $('#access-ua-section').toggleClass('ros-hidden', !F.isCeph);
+    $('#waf-js-checks').toggleClass('ros-hidden', F.isCeph);
+  }
+
+  $(document).on('click', '#bv-crumb-root', function () { restoreBucketNav(); loadBuckets(); });
+  $('#bv-refresh').on('click', function () {
+    if (!F.bucket) { return; }
+    ROS.api('get_bucket', { bucket_id: F.bucket.id }).then(function (res) {
+      F.bucket = res.data.bucket; F.sslCerts = res.data.ssl_certs || []; F.sslStatus = res.data.ssl_status || null;
+      F.isCeph = !!res.data.is_ceph;
+      F.s3 = res.data.s3; F.connections = res.data.connections || {}; F.cnameTarget = res.data.cname_target || ''; ROS.state.s3 = res.data.s3; F.publicUrl = bucketUrl(F.bucket);
+      initS3();
+      renderBucketHeader(); renderInfo(); renderDomain(); renderAccess();
+      ROS.toast('success', '已刷新');
+    }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  $('#bv-delete').on('click', function () {
+    if (!F.bucket) { return; }
+    ROS.confirm('删除存储桶？', '将删除「' + F.bucket.name + '」及全部文件，不可恢复！', '确认删除').then(function (ok) {
+      if (!ok) { return; }
+      ROS.api('delete_bucket', { bucket_id: F.bucket.id }).then(function (res) {
+        ROS.toast('success', res.msg || '删除成功');
+        restoreBucketNav();
+        loadBuckets();
+      }).catch(function (e) { ROS.toast('error', e.message); });
+    });
+  });
+
+  function switchTab(tab) {
+    F.tab = tab;
+    setBucketNavActive(tab);
+    $('.ros-subpane').removeClass('active');
+    $('#pane-' + tab).addClass('active');
+    if (tab === 'info') { renderInfo(); }
+    if (tab === 'domain') { renderDomain(); }
+    if (tab === 'access') { renderAccess(); }
+    if (tab === 'media') { if (!F.loaded.media) { F.loaded.media = true; loadMediaMetrics(); } renderMedia(); }
+    if (tab === 'data') { if (!F.loaded.data) { F.loaded.data = true; loadLifecycle(); loadOffline(); loadSync(); } renderData(); }
+    if (tab === 'stats') { if (!F.loaded.stats) { F.loaded.stats = true; loadStats(); } }
+    if (tab === 'logs') { if (!F.loaded.logs) { F.loaded.logs = true; loadLogs(); } }
+  }
+
+  /* ===================== 雨云控制台式二级导航 ===================== */
+  function bucketNavItems() {
+    var items = [
+      { key: 'files', label: '文件', icon: 'bx bx-folder-open' },
+      { key: 'info', label: '信息与监控', icon: 'bx bx-info-circle' },
+      { key: 'domain', label: '域名管理', icon: 'bx bx-globe' },
+      { key: 'access', label: '访问控制', icon: 'bx bx-shield-quarter' }
+    ];
+    if (F.isCeph) {
+      items.push({ key: 'media', label: '媒体处理', icon: 'bx bx-image' });
+      items.push({ key: 'data', label: '数据处理', icon: 'bx bx-data' });
+    }
+    items.push({ key: 'stats', label: '热点统计', icon: 'bx bx-bar-chart-alt-2' });
+    items.push({ key: 'logs', label: '访问日志', icon: 'bx bx-receipt' });
+    return items;
+  }
+
+  function replaceBucketNav() {
+    var $nav = $('.nav-tabs-custom[role="tablist"]').first();
+    if (!$nav.length) { return; }
+    if (!F.navReplaced) {
+      F.navHtml = $nav.html();
+      F.navReplaced = true;
+    }
+    var html = '';
+    bucketNavItems().forEach(function (item) {
+      html += '<li class="nav-item"><a class="nav-link ros-bucket-nav-item" href="javascript:;" data-subtab="' + item.key + '"><i class="' + item.icon + ' mr-1"></i><span>' + item.label + '</span></a></li>';
+    });
+    html += '<li class="nav-item"><a class="nav-link ros-bucket-nav-item ros-bucket-nav-return" href="javascript:;" data-subtab="return"><i class="bx bx-arrow-back mr-1"></i><span>返回</span></a></li>';
+    $nav.addClass('ros-bucket-global-nav').html(html);
+    setBucketNavActive(F.tab || 'files');
+  }
+
+  function setBucketNavActive(tab) {
+    $('.ros-bucket-nav-item').removeClass('active').filter('[data-subtab="' + tab + '"]').addClass('active');
+  }
+
+  function restoreBucketNav() {
+    if (!F.navReplaced) { return; }
+    var $nav = $('.nav-tabs-custom[role="tablist"]').first();
+    if ($nav.length) {
+      $nav.removeClass('ros-bucket-global-nav').html(F.navHtml);
+    }
+    F.navReplaced = false;
+    F.navHtml = '';
+    $('#ros-bucket-view').addClass('ros-hidden');
+    $('#ros-bucket-list-view').removeClass('ros-hidden');
+    var $filesTab = $('a[href="#module_client_area_files"]');
+    if ($filesTab.length) { $filesTab.trigger('click'); }
+  }
+
+  $(document).on('click', '.ros-bucket-nav-item', function (e) {
+    e.preventDefault();
+    var tab = $(this).data('subtab');
+    if (tab === 'return') {
+      restoreBucketNav();
+      loadBuckets();
+      return;
+    }
+    setBucketNavActive(tab);
+    switchTab(tab);
+  });
+
+  /* ========================= 文件列表 ========================= */
+  function loadFiles(prefix, token, pushHistory) {
+    if (!F.bucket || F.loading) { return; }
+    if (prefix !== F.prefix) {
+      F.history = [''];
+      F.historyIndex = 0;
+    }
+    F.loading = true;
+    F.prefix = prefix;
+    F.selected = {};
+    updateSelectionUI();
+    $('#file-body').html('<tr><td colspan="6" class="text-center py-4">' + ROS.spin() + '</td></tr>');
+
+    function go() {
+      if (!F.s3Ready && !initS3()) {
+        F.loading = false;
+        $('#file-body').html('<tr><td colspan="6"><div class="ros-alert danger m-3">' + ROS.esc(F.s3Error) + '<div class="mt-2"><button class="btn btn-sm btn-primary" id="s3-regen-inline">重新生成桶密钥</button></div></div></td></tr>');
+        return;
+      }
+      RainyunS3.list(prefix, token || '', F.limit).then(function (d) {
+        F.files = d.files || [];
+        F.folders = d.folders || [];
+        F.nextToken = d.next_token || '';
+        F.truncated = !!d.is_truncated;
+        if (pushHistory && token) {
+          F.history = F.history.slice(0, F.historyIndex + 1);
+          F.history.push(token);
+          F.historyIndex = F.history.length - 1;
+        }
+        renderFiles();
+      }).catch(function (e) {
+        $('#file-body').html('<tr><td colspan="6"><div class="ros-alert danger m-3">' + ROS.esc(s3Msg(e)) + '</div></td></tr>');
+      }).then(function () { F.loading = false; });
+    }
+
+    if (!window.RainyunS3) { loadSdk(go); return; }
+    go();
+  }
+
+  function renderFiles() {
+    var rows = '';
+    F.folders.forEach(function (f) {
+      rows += '<tr data-key="' + ROS.esc(f.prefix) + '" data-type="folder">' +
+        '<td><input type="checkbox" class="file-check" data-key="' + ROS.esc(f.prefix) + '" data-type="folder"></td>' +
+        '<td><div class="ros-name"><div class="ros-file-icon folder"><i class="bx bx-folder"></i></div><div class="ros-name-text"><a href="javascript:;" class="file-enter" data-prefix="' + ROS.esc(f.prefix) + '"><b>' + ROS.esc(f.name || f.prefix) + '</b></a></div></div></td>' +
+        '<td class="ros-muted">-</td><td class="ros-muted">-</td><td>文件夹</td>' +
+        '<td>' + rowActions(f.prefix, true) + '</td></tr>';
+    });
+    F.files.forEach(function (f) {
+      var ic = ROS.fileIcon(f.name, false);
+      rows += '<tr data-key="' + ROS.esc(f.key) + '" data-type="file">' +
+        '<td><input type="checkbox" class="file-check" data-key="' + ROS.esc(f.key) + '" data-type="file"></td>' +
+        '<td><div class="ros-name"><div class="ros-file-icon ' + ic.cls + '"><i class="' + ic.icon + '"></i></div><div class="ros-name-text"><a href="javascript:;" class="file-preview" data-key="' + ROS.esc(f.key) + '" data-name="' + ROS.esc(f.name) + '">' + ROS.esc(f.name) + '</a><div class="ros-mini">' + ROS.esc(f.key) + '</div></div></div></td>' +
+        '<td class="ros-nowrap">' + ROS.bytes(f.size) + '</td>' +
+        '<td class="ros-nowrap">' + ROS.date(f.last_modified) + '</td>' +
+        '<td>' + ROS.kindLabel(f.name, false) + '</td>' +
+        '<td>' + rowActions(f.key, false, f.name) + '</td></tr>';
+    });
+    if (!rows) {
+      rows = '<tr><td colspan="6">' + ROS.empty(F.prefix ? '空文件夹' : '暂无文件', 'bx bx-folder-open') + '</td></tr>';
+    }
+    $('#file-body').html(rows);
+    renderBreadcrumb();
+    $('#file-page-info').text('第 ' + (F.historyIndex + 1) + ' 页' + (F.truncated ? '（还有更多）' : ''));
+    $('#file-prev').prop('disabled', F.historyIndex <= 0);
+    $('#file-next').prop('disabled', !F.nextToken);
+    $('#file-check-all').prop('checked', false);
+  }
+
+  function rowActions(key, isFolder, name) {
+    var html = '<div class="d-flex align-items-center" style="gap:3px">';
+    if (!isFolder) {
+      html += '<button class="btn btn-sm btn-outline-secondary file-download" title="下载" data-key="' + ROS.esc(key) + '" data-name="' + ROS.esc(name || '') + '"><i class="bx bx-download"></i></button>';
+      html += '<button class="btn btn-sm btn-outline-secondary file-preview" title="预览" data-key="' + ROS.esc(key) + '" data-name="' + ROS.esc(name || '') + '"><i class="bx bx-show"></i></button>';
+      html += '<button class="btn btn-sm btn-outline-secondary file-share" title="分享 / 预签名" data-key="' + ROS.esc(key) + '" data-name="' + ROS.esc(name || '') + '"><i class="bx bx-link"></i></button>';
+      html += '<button class="btn btn-sm btn-outline-secondary file-meta" title="对象详情" data-key="' + ROS.esc(key) + '"><i class="bx bx-info-circle"></i></button>';
+    }
+    html += '<button class="btn btn-sm btn-outline-secondary file-rename" title="重命名" data-key="' + ROS.esc(key) + '" data-type="' + (isFolder ? 'folder' : 'file') + '" data-name="' + ROS.esc(name || '') + '"><i class="bx bx-edit"></i></button>';
+    html += '<button class="btn btn-sm btn-outline-danger file-delete" title="删除" data-key="' + ROS.esc(key) + '" data-type="' + (isFolder ? 'folder' : 'file') + '"><i class="bx bx-trash"></i></button>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderBreadcrumb() {
+    var parts = F.prefix ? F.prefix.replace(/\/$/, '').split('/') : [];
+    var html = '<a class="crumb" data-prefix=""><i class="bx bx-home-alt"></i> 根目录</a>';
+    var acc = '';
+    parts.forEach(function (p) {
+      acc += p + '/';
+      html += '<span class="sep">/</span><a class="crumb" data-prefix="' + ROS.esc(acc) + '">' + ROS.esc(p) + '</a>';
+    });
+    $('#file-breadcrumb').html(html);
+  }
+
+  $(document).on('click', '.crumb', function () { loadFiles($(this).data('prefix'), '', false); });
+  $(document).on('click', '.file-enter', function () { loadFiles($(this).data('prefix'), '', false); });
+  $('#file-refresh').on('click', function () { loadFiles(F.prefix, F.history[F.historyIndex] || '', false); });
+  $('#file-limit').on('change', function () {
+    F.limit = parseInt($(this).val(), 10) || 100;
+    F.history = [''];
+    F.historyIndex = 0;
+    loadFiles(F.prefix, '', false);
+  });
+  $('#file-prev').on('click', function () {
+    if (F.historyIndex <= 0) { return; }
+    F.historyIndex--;
+    loadFiles(F.prefix, F.history[F.historyIndex] || '', false);
+  });
+  $('#file-next').on('click', function () {
+    if (!F.nextToken) { return; }
+    loadFiles(F.prefix, F.nextToken, true);
+  });
+
+  $('#file-search').on('input', ROS.debounce(function () {
+    var kw = $(this).val().trim();
+    if (!kw) { loadFiles(F.prefix, '', false); return; }
+    $('#file-body').html('<tr><td colspan="6" class="text-center py-4">' + ROS.spin('搜索中...') + '</td></tr>');
+    function runSearch() {
+      if (!F.s3Ready && !initS3()) { ROS.toast('error', F.s3Error); return; }
+      RainyunS3.search(F.prefix, kw).then(function (d) {
+        F.files = d.files || [];
+        F.folders = [];
+        F.nextToken = '';
+        F.selected = {};
+        updateSelectionUI();
+        renderFiles();
+      }).catch(function (e) { ROS.toast('error', s3Msg(e)); });
+    }
+    if (!window.RainyunS3) { loadSdk(runSearch); return; }
+    runSearch();
+  }, 450));
+
+  /* 选择 */
+  $(document).on('change', '#file-check-all', function () {
+    var on = $(this).is(':checked');
+    $('.file-check').each(function () {
+      $(this).prop('checked', on);
+      var key = $(this).data('key'), type = $(this).data('type');
+      if (on) { F.selected[key] = type; } else { delete F.selected[key]; }
+    });
+    updateSelectionUI();
+  });
+  $(document).on('change', '.file-check', function () {
+    var key = $(this).data('key'), type = $(this).data('type');
+    if ($(this).is(':checked')) { F.selected[key] = type; } else { delete F.selected[key]; }
+    updateSelectionUI();
+  });
+  function updateSelectionUI() {
+    var n = Object.keys(F.selected).length;
+    $('#file-batch-wrap').toggleClass('ros-hidden', n === 0);
+    $('#file-selected-count').text(n);
+  }
+  $('#file-batch-download').on('click', function () {
+    if (!requireS3()) { return; }
+    var keys = Object.keys(F.selected).filter(function (k) { return F.selected[k] !== 'folder'; });
+    if (!keys.length) { ROS.toast('warning', '请选择文件（文件夹暂不支持批量下载）'); return; }
+    if (keys.length > 20) { ROS.toast('warning', '一次最多下载 20 个文件'); return; }
+    ROS.toast('info', '正在生成 ' + keys.length + ' 个下载链接...');
+    (function next(i) {
+      if (i >= keys.length) { return; }
+      RainyunS3.presign('GET', keys[i], 3600, keys[i].split('/').pop()).then(function (url) {
+        window.open(url, '_blank');
+        setTimeout(function () { next(i + 1); }, 350);
+      }).catch(function (e) { ROS.toast('error', s3Msg(e)); next(i + 1); });
+    })(0);
+  });
+  $('#file-batch-delete').on('click', function () {
+    var keys = Object.keys(F.selected);
+    if (!keys.length) { return; }
+    ROS.confirm('删除所选对象？', '共 ' + keys.length + ' 项，文件夹会连同其中所有文件一起删除，且不可恢复。', '确认删除').then(function (ok) {
+      if (!ok) { return; }
+      deleteKeys(keys);
+    });
+  });
+  function deleteKeys(keys) {
+    if (!requireS3()) { return; }
+    RainyunS3.remove(keys).then(function (r) {
+      var msg = '已删除 ' + (r.deleted || []).length + ' 个对象';
+      if (r.errors && r.errors.length) { msg += '，失败 ' + r.errors.length + ' 个'; }
+      ROS.toast('success', msg);
+      loadFiles(F.prefix, F.history[F.historyIndex] || '', false);
+    }).catch(function (e) { ROS.toast('error', s3Msg(e)); });
+  }
+  $(document).on('click', '#s3-regen-inline', function () {
+    $('#info-regen').trigger('click');
+  });
+  $(document).on('click', '.file-delete', function () {
+    var key = $(this).data('key');
+    ROS.confirm('删除对象？', '确定删除「' + key + '」？' + ($(this).data('type') === 'folder' ? '文件夹内的所有文件都会被删除。' : ''), '确认删除').then(function (ok) {
+      if (ok) { deleteKeys([key]); }
+    });
+  });
+
+  /* 下载 / 预览 / 分享 / 详情 / 重命名 */
+  $(document).on('click', '.file-download', function () {
+    if (!requireS3()) { return; }
+    var key = $(this).data('key'), name = $(this).data('name') || key.split('/').pop();
+    ROS.toast('info', '正在生成下载链接...');
+    RainyunS3.presign('GET', key, 3600, name).then(function (url) {
+      window.open(url, '_blank');
+    }).catch(function (e) { ROS.toast('error', s3Msg(e)); });
+  });
+
+  $(document).on('click', '.file-preview', function () {
+    var key = $(this).data('key'), name = $(this).data('name') || key.split('/').pop();
+    previewFile(key, name);
+  });
+
+  function previewFile(key, name) {
+    if (!requireS3()) { return; }
+    var kind = ROS.fileKind(name);
+    var m = ROS.modal({ title: name, size: 'xl', okText: false, cancelText: '关闭', body: '<div class="text-center py-5">' + ROS.spin('加载中...') + '</div>' });
+    var body = m.$('.modal-body');
+    if (kind === 'text') {
+      RainyunS3.getText(key).then(function (res) {
+        body.html('<pre>' + ROS.esc(res.content) + '</pre>' +
+          '<div class="text-right mt-2"><button class="btn btn-sm btn-outline-primary" id="preview-edit"><i class="bx bx-edit"></i> 在线编辑</button></div>');
+        $('#preview-edit').on('click', function () {
+          body.html('<textarea class="form-control" id="preview-textarea" rows="18" style="font-family:monospace">' + ROS.esc(res.content) + '</textarea>' +
+            '<div class="text-right mt-2"><button class="btn btn-sm btn-primary" id="preview-save"><i class="bx bx-save"></i> 保存</button></div>');
+          $('#preview-save').on('click', function () {
+            RainyunS3.putText(key, $('#preview-textarea').val(), RainyunS3.contentTypeOf(name || key)).then(function () {
+              ROS.toast('success', '保存成功'); loadFiles(F.prefix, F.history[F.historyIndex] || '', false);
+            }).catch(function (e) { ROS.toast('error', s3Msg(e)); });
+          });
+        });
+      }).catch(function (e) { body.html('<div class="ros-alert danger">' + ROS.esc(s3Msg(e)) + '</div>'); });
+      return;
+    }
+    if (kind === 'other') {
+      body.html('<div class="text-center py-4"><i class="bx bx-file-blank" style="font-size:48px;color:#c6d0e2"></i><p class="mt-2 ros-muted">该类型不支持在线预览</p><button class="btn btn-primary" id="preview-download"><i class="bx bx-download"></i> 下载文件</button></div>');
+      $('#preview-download').on('click', function () {
+        $('.file-download').filter(function () { return $(this).data('key') === key; }).first().trigger('click');
+      });
+      return;
+    }
+    RainyunS3.presign('GET', key, 3600).then(function (url) {
+      if (kind === 'image') { body.html('<div class="ros-preview"><img src="' + ROS.esc(url) + '" alt=""></div>'); }
+      else if (kind === 'video') { body.html('<div class="ros-preview"><video src="' + ROS.esc(url) + '" controls autoplay></video></div>'); }
+      else if (kind === 'audio') { body.html('<div class="ros-preview" style="background:#fff"><audio src="' + ROS.esc(url) + '" controls autoplay></audio></div>'); }
+      else if (kind === 'pdf') { body.html('<div class="ros-preview"><iframe src="' + ROS.esc(url) + '"></iframe></div>'); }
+    }).catch(function (e) { body.html('<div class="ros-alert danger">' + ROS.esc(s3Msg(e)) + '</div>'); });
+  }
+
+  $(document).on('click', '.file-share', function () {
+    var key = $(this).data('key'), name = $(this).data('name') || '';
+    var m = ROS.modal({
+      title: '分享 / 预签名 URL',
+      size: 'lg',
+      okText: false,
+      body: '' +
+
+        '<div class="ros-form-row"><label>有效期</label><select class="custom-select" id="share-expires"><option value="3600">1 小时</option><option value="86400" selected>1 天</option><option value="604800">7 天</option></select></div>' +
+        '<div class="ros-form-row"><label>链接</label><input type="text" class="form-control ros-mono" id="share-url" readonly placeholder="点击生成"></div>' +
+        '<button class="btn btn-sm btn-primary" id="share-gen"><i class="bx bx-link"></i> 生成链接</button> <button class="btn btn-sm btn-outline-secondary" id="share-copy"><i class="bx bx-copy"></i> 复制</button> <button class="btn btn-sm btn-outline-secondary" id="share-public"><i class="bx bx-globe"></i> 复制公网 URL</button>' +
+        '<hr><div class="ros-section-title">上传用预签名 URL（PUT）</div>' +
+        '<div class="ros-form-row"><label>PUT URL</label><input type="text" class="form-control ros-mono" id="share-put-url" readonly placeholder="点击生成"></div>' +
+        '<button class="btn btn-sm btn-outline-primary" id="share-put-gen"><i class="bx bx-upload"></i> 生成 PUT URL</button> <button class="btn btn-sm btn-outline-secondary" id="share-put-copy"><i class="bx bx-copy"></i> 复制</button>',
+      onShown: function (api) {
+        if (!requireS3()) { api.$('.modal-body').prepend('<div class="ros-alert danger">S3 客户端尚未就绪，请等待文件列表加载完成。</div>'); return; }
+        api.$('#share-gen').on('click', function () {
+          var exp = parseInt(api.$('#share-expires').val(), 10);
+          api.$('#share-url').val('生成中...');
+          RainyunS3.presign('GET', key, exp, name).then(function (url) {
+            api.$('#share-url').val(url);
+          }).catch(function (e) { api.$('#share-url').val(''); ROS.toast('error', s3Msg(e)); });
+        });
+        api.$('#share-copy').on('click', function () { var v = api.$('#share-url').val(); if (v) { ROS.copy(v); } });
+        api.$('#share-public').on('click', function () {
+          if (!F.s3Ready) { ROS.toast('error', F.s3Error || 'S3 客户端未初始化'); return; }
+          if (!F.bucket.is_public_access) { ROS.toast('warning', '当前桶未开启公共访问，该 URL 可能无法匿名访问'); }
+          ROS.copy(RainyunS3.publicUrl(key));
+        });
+        api.$('#share-put-gen').on('click', function () {
+          var exp = parseInt(api.$('#share-expires').val(), 10);
+          api.$('#share-put-url').val('生成中...');
+          RainyunS3.presign('PUT', key, exp).then(function (url) {
+            api.$('#share-put-url').val(url);
+          }).catch(function (e) { api.$('#share-put-url').val(''); ROS.toast('error', s3Msg(e)); });
+        });
+        api.$('#share-put-copy').on('click', function () { var v = api.$('#share-put-url').val(); if (v) { ROS.copy(v); } });
+        api.$('#share-gen').trigger('click');
+      }
+    });
+  });
+
+  $(document).on('click', '.file-meta', function () {
+    if (!requireS3()) { return; }
+    var key = $(this).data('key');
+    var m = ROS.modal({ title: '对象详情', size: 'lg', okText: false, body: '<div class="text-center py-4">' + ROS.spin() + '</div>' });
+    RainyunS3.head(key).then(function (meta) {
+      var html = '<div class="ros-kv"><span class="k">对象 Key</span><span class="v">' + ROS.esc(key) + '</span></div>';
+      var map = { 'content-type': 'Content-Type', 'content-length': '大小', 'etag': 'ETag', 'last-modified': '最后修改', 'cache-control': 'Cache-Control', 'content-disposition': 'Content-Disposition' };
+      Object.keys(map).forEach(function (k) {
+        if (meta[k] !== undefined) {
+          var v = k === 'content-length' ? ROS.bytes(meta[k]) : meta[k];
+          html += '<div class="ros-kv"><span class="k">' + map[k] + '</span><span class="v">' + ROS.esc(v) + '</span></div>';
+        }
+      });
+      html += '<div class="ros-section-title mt-3">公网地址</div><div class="ros-codebox">' + ROS.esc(RainyunS3.publicUrl(key)) + '</div>';
+      m.$('.modal-body').html(html);
+    }).catch(function (e) { m.$('.modal-body').html('<div class="ros-alert danger">' + ROS.esc(s3Msg(e)) + '</div>'); });
+  });
+
+  $(document).on('click', '.file-rename', function () {
+    var key = $(this).data('key'), type = $(this).data('type'), name = $(this).data('name') || '';
+    var m = ROS.modal({
+      title: '重命名' + (type === 'folder' ? '文件夹' : '文件'),
+      body: '<div class="ros-form-row"><label>当前名称</label><div class="ros-codebox">' + ROS.esc(key) + '</div></div>' +
+        '<div class="ros-form-row"><label>新名称</label><input type="text" class="form-control" id="rename-input" value="' + ROS.esc(name) + '"></div>' +
+        '',
+      okText: '确认重命名',
+      onOk: function (api) {
+        if (!requireS3()) { return; }
+        var nv = api.$('#rename-input').val().trim();
+        if (!nv || nv.indexOf('/') >= 0 || nv.indexOf('\\') >= 0) { ROS.toast('warning', '名称不能为空且不能包含斜杠'); return; }
+        var src = type === 'folder' ? key.replace(/\/+$/, '') : key;
+        var parent = src.substring(0, src.lastIndexOf('/') + 1);
+        var to = parent + nv + (type === 'folder' ? '/' : '');
+        api.setLoading(true);
+        RainyunS3.rename(key, to, type === 'folder').then(function () {
+          api.close(); ROS.toast('success', '重命名成功');
+          loadFiles(F.prefix, F.history[F.historyIndex] || '', false);
+        }).catch(function (e) { api.setLoading(false); ROS.toast('error', s3Msg(e)); });
+      }
+    });
+    setTimeout(function () { m.$('#rename-input').focus().select(); }, 300);
+  });
+
+  /* ========================= 新建文件夹 ========================= */
+  $('#file-folder-btn').on('click', function () {
+    var m = ROS.modal({
+      title: '新建文件夹',
+      body: '<div class="ros-form-row"><label>文件夹名称</label><input type="text" class="form-control" id="folder-name" placeholder="例如：images"></div>',
+      okText: '创建',
+      onOk: function (api) {
+        if (!requireS3()) { return; }
+        var name = api.$('#folder-name').val().trim();
+        if (!name || name.indexOf('/') >= 0) { ROS.toast('warning', '文件夹名不能为空且不能包含斜杠'); return; }
+        api.setLoading(true);
+        RainyunS3.createFolder(F.prefix, name).then(function () {
+          api.close(); ROS.toast('success', '创建成功'); loadFiles(F.prefix, F.history[F.historyIndex] || '', false);
+        }).catch(function (e) { api.setLoading(false); ROS.toast('error', s3Msg(e)); });
+      }
+    });
+    setTimeout(function () { m.$('#folder-name').focus(); }, 300);
+  });
+
+  /* ========================= 上传 ========================= */
+  $('#file-upload-btn').on('click', function () {
+    var m = ROS.modal({
+      title: '上传',
+      body: '' +
+        '<ul class="nav nav-tabs mb-3" role="tablist">' +
+        '<li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#up-tab-file" role="tab">上传文件</a></li>' +
+        '<li class="nav-item"><a class="nav-link" data-toggle="tab" href="#up-tab-folder" role="tab">上传文件夹</a></li>' +
+        '</ul>' +
+        '<div class="tab-content">' +
+        '<div class="tab-pane active" id="up-tab-file"><div class="ros-dropzone" id="up-drop"><i class="bx bx-cloud-upload"></i><div>把文件拖到这里，或点击选择文件</div></div></div>' +
+        '<div class="tab-pane" id="up-tab-folder"><div class="ros-dropzone" id="up-drop-folder"><i class="bx bx-folder"></i><div>点击选择文件夹，或把文件夹拖到这里</div></div></div>' +
+        '</div>' +
+        '<div class="d-flex align-items-center justify-content-between mt-3"><span class="ros-small ros-muted" id="up-pick-summary">未选择文件</span><span class="ros-mini">' + ROS.esc(F.prefix || '/') + '</span></div>' +
+        '<div class="ros-upload-pick-list" id="up-pick-list"></div>',
+      okText: '开始上传',
+      cancelText: '取消',
+      onShown: function (api) {
+        var files = [];
+        function renderPicked() {
+          var total = 0;
+          files.forEach(function (f) { total += Number(f.size) || 0; });
+          api.$('#up-pick-summary').text(files.length ? ('已选择 ' + files.length + ' 个文件，共 ' + ROS.bytes(total)) : '未选择文件');
+          if (!files.length) { api.$('#up-pick-list').html('<div class="ros-small ros-muted" style="padding:8px 0">还没有选择文件</div>'); return; }
+          api.$('#up-pick-list').html(files.map(function (f, i) {
+            return '<div class="ros-list-item"><div style="min-width:0"><b class="ros-ellipsis">' + ROS.esc(f.webkitRelativePath || f.name) + '</b><div class="ros-mini">' + ROS.bytes(f.size) + '</div></div><button class="btn btn-sm btn-outline-danger up-pick-remove" data-index="' + i + '"><i class="bx bx-x"></i></button></div>';
+          }).join(''));
+        }
+        function add(list) { for (var i = 0; i < list.length; i++) { files.push(list[i]); } renderPicked(); }
+        api.$('#up-pick-list').on('click', '.up-pick-remove', function () {
+          var i = parseInt($(this).data('index'), 10);
+          if (i >= 0 && i < files.length) { files.splice(i, 1); renderPicked(); }
+        });
+        renderPicked();
+        api.$('#up-drop').on('click', function () { $('#ros-file-input').val('').trigger('click'); });
+        api.$('#up-drop-folder').on('click', function () { $('#ros-folder-input').val('').trigger('click'); });
+        var dz = api.$('#up-drop')[0];
+        ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('drag'); }); });
+        ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('drag'); }); });
+        dz.addEventListener('drop', function (e) {
+          e.preventDefault();
+          if (e.dataTransfer && e.dataTransfer.files) { add(e.dataTransfer.files); }
+        });
+        $('#ros-file-input').off('change').on('change', function () { add(this.files); });
+        $('#ros-folder-input').off('change').on('change', function () { add(this.files); });
+        api.el.find('#ros-modal-ok').off('click').on('click', function () {
+          if (!files.length) { ROS.toast('warning', '请先选择文件'); return; }
+          api.close();
+          startUpload(files);
+        });
+      }
+    });
+  });
+
+  function uploadKey(file) {
+    var rel = file.webkitRelativePath || '';
+    if (rel) { return F.prefix + rel; }
+    return F.prefix + file.name;
+  }
+
+  function startUpload(files) {
+    if (!window.RainyunS3) {
+      loadSdk(function () {
+        if (window.RainyunS3) { startUpload(files); }
+        else { ROS.toast('error', F.s3Error || 'S3 SDK 加载失败'); }
+      });
+      return;
+    }
+    var queue = [];
+    for (var i = 0; i < files.length; i++) {
+      queue.push({ file: files[i], key: uploadKey(files[i]), status: 'pending', progress: 0, loaded: 0 });
+    }
+    var totalBytes = queue.reduce(function (a, q) { return a + q.file.size; }, 0);
+    var uploadedBytes = 0;
+    var startTime = Date.now();
+    var aborted = false;
+    var current = null;
+
+    $('#up-list').html(queue.map(function (q, i) {
+      return '<div class="ros-upload-item" id="up-item-' + i + '"><div class="ros-up-name" title="' + ROS.esc(q.key) + '">' + ROS.esc(q.file.name) + '<div class="ros-up-bar"><span></span></div></div><div class="ros-up-status" id="up-status-' + i + '">等待</div></div>';
+    }).join(''));
+    $('#up-summary').text('共 ' + queue.length + ' 个文件，' + ROS.bytes(totalBytes));
+    $('#up-total-bar').css('width', '0%');
+    $('#up-done').addClass('ros-hidden');
+    $('#up-cancel').removeClass('ros-hidden');
+    $('#ros-upload-modal').modal('show');
+
+    function setItem(i, status, loaded, total) {
+      var p = total > 0 ? Math.min(100, loaded / total * 100) : 0;
+      $('#up-status-' + i).text(status);
+      $('#up-item-' + i + ' .ros-up-bar span').css('width', p.toFixed(1) + '%');
+    }
+    function setTotal() {
+      var p = totalBytes > 0 ? Math.min(100, uploadedBytes / totalBytes * 100) : 0;
+      $('#up-total-bar').css('width', p.toFixed(1) + '%');
+      var sec = (Date.now() - startTime) / 1000;
+      if (sec > 1) {
+        $('#up-speed').text(ROS.speed(uploadedBytes / sec) + ' · ' + p.toFixed(0) + '%');
+      }
+    }
+
+    function uploadOne(q, idx) {
+      return new Promise(function (resolve) {
+        if (aborted) { setItem(idx, '已取消', 0, q.file.size); q.status = 'canceled'; return resolve(); }
+        if (!F.s3Ready && !initS3()) {
+          q.status = 'error'; setItem(idx, '失败：' + F.s3Error, 0, q.file.size); return resolve();
+        }
+        q.status = 'uploading';
+        setItem(idx, '上传中', 0, q.file.size);
+        RainyunS3.uploadFile(q.file, q.key, function (loaded) {
+          uploadedBytes += loaded - q.loaded;
+          q.loaded = loaded;
+          setItem(idx, '上传中 ' + Math.round(loaded / q.file.size * 100) + '%', loaded, q.file.size);
+          setTotal();
+        }, function () { return aborted; }, RainyunS3.contentTypeOf(q.file.name)).then(function () {
+          q.status = 'done';
+          uploadedBytes += q.file.size - q.loaded;
+          q.loaded = q.file.size;
+          setItem(idx, '完成', q.file.size, q.file.size);
+          setTotal();
+          resolve();
+        }).catch(function (e) {
+          q.status = 'error';
+          setItem(idx, '失败：' + s3Msg(e), q.loaded, q.file.size);
+          resolve();
+        });
+      });
+    }
+
+    (function run(i) {
+      if (i >= queue.length) {
+        $('#up-cancel').addClass('ros-hidden');
+        $('#up-done').removeClass('ros-hidden');
+        $('#up-summary').text('上传完成：' + queue.filter(function (q) { return q.status === 'done'; }).length + ' 成功，' + queue.filter(function (q) { return q.status === 'error'; }).length + ' 失败');
+        loadFiles(F.prefix, F.history[F.historyIndex] || '', false);
+        return;
+      }
+      uploadOne(queue[i], i).then(function () { run(i + 1); });
+    })(0);
+
+    $('#up-cancel').off('click').on('click', function () {
+      aborted = true;
+      $('#up-cancel').addClass('ros-hidden');
+      $('#up-done').removeClass('ros-hidden');
+      $('#up-summary').text('已取消上传');
+    });
+    $('#ros-upload-modal').off('hidden.bs.modal').on('hidden.bs.modal', function () {
+      if (aborted) { loadFiles(F.prefix, F.history[F.historyIndex] || '', false); }
+    });
+  }
+
+  /* ========================= 信息与监控 ========================= */
+  function renderInfo() {
+    var b = F.bucket || {};
+    var u = usage(b);
+    var s3 = F.s3 || {};
+    var ak = b.access_key || s3.access_key || '';
+    var sk = b.secret_key || s3.secret_key || '';
+    $('#info-ak').data('raw', ak).text(ak ? (infoAkVisible ? ak : '••••••••••••') : '-');
+    $('#info-sk').data('raw', sk).text(sk ? (skVisible ? sk : '••••••••••••') : '-');
+    $('#info-public-url').text(F.publicUrl || '-');
+    $('#info-public-toggle').prop('checked', !!b.is_public_access);
+    var html = '';
+    html += '<div class="ros-kv"><span class="k">桶名</span><span class="v">' + ROS.esc(b.name) + '</span></div>';
+    html += '<div class="ros-kv"><span class="k">桶 ID</span><span class="v">' + ROS.esc(b.id) + '</span></div>';
+    html += '<div class="ros-kv"><span class="k">所属主机</span><span class="v">#' + ROS.esc(window.ROS_HOSTID || '-') + '</span></div>';
+    html += '<div class="ros-kv"><span class="k">创建时间</span><span class="v">' + ROS.date(b.create_date) + '</span></div>';
+    html += '<div class="ros-kv"><span class="k">访问权限</span><span class="v">' + (b.is_public_access ? '公共读' : '私有') + '</span></div>';
+    $('#info-kv').html(html);
+    var cards = [
+      { label: '已用空间', value: ROS.bytes(u.metrics_usage_total_bytes || 0), icon: 'bx bx-box', color: '#28c76f', bg: '#e8f8ef' },
+      { label: '文件数量', value: ROS.num(u.metrics_objects || 0), icon: 'bx bx-layer', color: '#7367f0', bg: '#f1ecff' },
+      { label: '上行速率', value: ROS.speed(u.speed_sent_bytes || 0), icon: 'bx bx-cloud-upload', color: '#00cfe8', bg: '#e8f7f8' },
+      { label: '总请求数', value: ROS.num(u.metrics_requests || 0), icon: 'bx bx-cloud-rain', color: '#28c76f', bg: '#e8f8ef' },
+      { label: '已使用流量', value: ROS.bytes(u.metrics_sent_bytes || 0), icon: 'bx bx-cloud-rain', color: '#ff9f43', bg: '#fff4e5' }
+    ];
+    $('#info-usage-cards').html(cards.map(function (c) {
+      return '<div class="ros-stat"><div class="ros-stat-icon" style="background:' + c.bg + ';color:' + c.color + '"><i class="' + c.icon + '"></i></div><div style="flex:1;min-width:0"><div class="ros-stat-value" style="font-size:20px">' + c.value + '</div><div class="ros-stat-sub">' + c.label + '</div></div></div>';
+    }).join(''));
+    var conn = F.connections || {};
+    if (F.isCeph) {
+      $('#info-protocols').html('<div class="ros-alert info" style="font-size:12px">Bucket 层级的 Access Key / Secret Key 无法用于 SFTP 和 WebDAV，请前往所属实例详情页使用实例级密钥操作。</div>');
+    } else {
+      $('#info-protocols').html('<div class="ros-keyrow"><label>SFTP</label><span class="ros-keyval" id="info-sftp">' + ROS.esc(conn.sftp || '-') + '</span><button class="btn btn-sm btn-outline-secondary" id="info-sftp-copy"><i class="bx bx-copy"></i></button></div>' +
+        '<div class="ros-keyrow"><label>内网地址</label><span class="ros-keyval" id="info-internal">' + ROS.esc(conn.internal || '-') + '</span><button class="btn btn-sm btn-outline-secondary" id="info-internal-copy"><i class="bx bx-copy"></i></button></div>');
+    }
+  }
+  $('#info-ak-eye').on('click', function () {
+    infoAkVisible = !infoAkVisible;
+    renderInfo();
+    $(this).find('i').attr('class', infoAkVisible ? 'bx bx-hide' : 'bx bx-show');
+  });
+  $('#info-eye').on('click', function () {
+    skVisible = !skVisible;
+    renderInfo();
+    $(this).find('i').attr('class', skVisible ? 'bx bx-hide' : 'bx bx-show');
+  });
+  $(document).on('click', '[data-copy="info-ak"]', function () { ROS.copy($('#info-ak').data('raw') || ''); });
+  $(document).on('click', '[data-copy="info-sk-raw"]', function () { ROS.copy($('#info-sk').data('raw') || ''); });
+  $(document).on('click', '[data-copy="info-public-url"]', function () { ROS.copy($('#info-public-url').text()); });
+  $(document).on('click', '#info-sftp-copy', function () { ROS.copy($('#info-sftp').text()); });
+  $(document).on('click', '#info-internal-copy', function () { ROS.copy($('#info-internal').text()); });
+  $('#info-public-toggle').on('change', function () {
+    var on = $(this).is(':checked');
+    ROS.confirm(on ? '开启公共访问？' : '关闭公共访问？', on ? '任何拿到 URL 的人都可以直接读取对象。' : '匿名访问将被拒绝。', on ? '开启' : '关闭').then(function (ok) {
+      if (!ok) { $('#info-public-toggle').prop('checked', !on); return; }
+      ROS.api('toggle_bucket_public', { bucket_id: F.bucket.id }).then(function (res) {
+        F.bucket = (res.data && res.data.bucket) || F.bucket;
+        renderBucketHeader(); renderInfo(); ROS.toast('success', res.msg || '操作成功');
+      }).catch(function (e) { $('#info-public-toggle').prop('checked', !on); ROS.toast('error', e.message); });
+    });
+  });
+  $('#info-regen').on('click', function () {
+    ROS.confirm('重新生成桶密钥？', '旧密钥将立即失效，使用旧密钥的客户端需要更新。', '确认生成').then(function (ok) {
+      if (!ok) { return; }
+      ROS.api('regenerate_keys', { type: 'bucket', bucket_id: F.bucket.id }).then(function (res) {
+        F.bucket = (res.data && res.data.bucket) || F.bucket;
+        initS3();
+        renderInfo(); ROS.toast('success', res.msg || '已重新生成');
+        if (F.tab === 'files') { loadFiles(F.prefix, F.history[F.historyIndex] || '', false); }
+      }).catch(function (e) { ROS.toast('error', e.message); });
+    });
+  });
+
+  function renderDomain() {
+    var b = F.bucket || {};
+    F.domainList = (b.DomainList || []).slice();
+    renderDomainItems();
+    var cname = F.cnameTarget || ((F.s3 && F.s3.endpoint) || '');
+    $('#domain-cname').html(cname ? 'CNAME 目标：<code>' + ROS.esc(cname) + '</code>' : '');
+    $('#domain-ssl-enable').prop('checked', !!b.ssl_is_enable);
+    $('#domain-ssl-force').prop('checked', !!b.ssl_auto_redirect);
+    $('#domain-ssl-section').toggleClass('ros-hidden', !F.domainList.length);
+    $('#domain-ssl-status-col').toggleClass('ros-hidden', !F.domainList.length);
+    $('#domain-ssl-force-wrap').toggleClass('ros-hidden', !$('#domain-ssl-enable').is(':checked'));
+    var st = F.sslStatus || {};
+    var stText = st.status === 'ready' ? '<span class="ros-badge green">证书已就绪</span>' : st.status === 'pending' ? '<span class="ros-badge orange">证书处理中</span>' : st.status === 'failed' ? '<span class="ros-badge red">证书失败</span>' : '<span class="ros-badge gray">未配置</span>';
+    $('#domain-ssl-status').html(stText);
+    var certs = F.sslCerts || [];
+    $('#domain-certs').html(certs.length ? certs.map(function (c) { return '<div class="ros-kv"><span class="k">' + ROS.esc(c.Domain) + '</span><span class="v">#' + ROS.esc(c.ID) + '</span></div>'; }).join('') : '<div class="ros-muted ros-small">暂无匹配证书</div>');
+  }
+
+  function renderDomainItems() {
+    if (!F.domainList.length) {
+      $('#domain-items').html('<div class="ros-muted ros-small">暂无域名</div>');
+      return;
+    }
+    $('#domain-items').html(F.domainList.map(function (d) {
+      return '<div class="ros-list-item"><div><i class="bx bx-globe mr-1"></i><b>' + ROS.esc(d) + '</b></div><button class="btn btn-sm btn-outline-danger domain-del" data-domain="' + ROS.esc(d) + '"><i class="bx bx-trash"></i></button></div>';
+    }).join(''));
+  }
+
+  function normalizeDomain(v) {
+    v = String(v || '').trim().toLowerCase();
+    v = v.replace(/^https?:\/\//, '').split('/')[0];
+    return v;
+  }
+
+  function validDomain(v) {
+    return /^(?=.{1,253}$)(?!-)([a-z0-9-]{1,63}\.)+[a-z]{2,63}$/.test(v);
+  }
+
+  function saveDomains(list) {
+    return ROS.api('save_setting', { bucket_id: F.bucket.id, setting: 'domain', domain_list: JSON.stringify(list) }).then(function (res) {
+      ROS.toast('success', res.msg || '保存成功');
+      F.domainList = list.slice();
+      renderDomainItems();
+      $('#domain-ssl-section').toggleClass('ros-hidden', !list.length);
+    }).catch(function (e) { ROS.toast('error', e.message); });
+  }
+
+  $('#domain-add').on('click', function () {
+    var d = normalizeDomain($('#domain-input').val());
+    if (!d) { ROS.toast('warning', '请输入域名'); return; }
+    if (!validDomain(d)) { ROS.toast('warning', '请输入有效域名，不要包含协议、端口或路径'); return; }
+    if (F.domainList.indexOf(d) >= 0) { ROS.toast('warning', '该域名已添加'); return; }
+    var list = F.domainList.slice(); list.push(d);
+    saveDomains(list).then(function () { $('#domain-input').val(''); });
+  });
+  $('#domain-input').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('#domain-add').trigger('click'); } });
+  $(document).on('click', '.domain-del', function () {
+    var d = $(this).data('domain');
+    var list = F.domainList.filter(function (x) { return x !== d; });
+    saveDomains(list);
+  });
+  $('#domain-ssl-enable').on('change', function () {
+    $('#domain-ssl-force-wrap').toggleClass('ros-hidden', !$(this).is(':checked'));
+    if (!$(this).is(':checked')) { $('#domain-ssl-force').prop('checked', false); }
+  });
+  $('#domain-ssl-save').on('click', function () {
+    ROS.api('save_setting', {
+      bucket_id: F.bucket.id, setting: 'ssl',
+      is_enable: $('#domain-ssl-enable').is(':checked') ? '1' : '0',
+      is_force: $('#domain-ssl-force').is(':checked') ? '1' : '0'
+    }).then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+
+  $('#ip-enable').on('change', function () {
+    var on = $(this).is(':checked');
+    $('#ip-fields').toggleClass('ros-hidden', !on);
+    $('#ip-save').toggleClass('ros-hidden', !on);
+    if (!on) { saveIp(false).catch(function () { $('#ip-enable').prop('checked', true).trigger('change'); }); }
+  });
+  $('#ref-enable').on('change', function () {
+    var on = $(this).is(':checked');
+    $('#ref-fields').toggleClass('ros-hidden', !on);
+    $('#ref-save').toggleClass('ros-hidden', !on);
+    if (!on) { saveRef(false).catch(function () { $('#ref-enable').prop('checked', true).trigger('change'); }); }
+  });
+  $('#ua-enable').on('change', function () {
+    var on = $(this).is(':checked');
+    $('#ua-fields').toggleClass('ros-hidden', !on);
+    $('#ua-save').toggleClass('ros-hidden', !on);
+    if (!on) { saveUa(false).catch(function () { $('#ua-enable').prop('checked', true).trigger('change'); }); }
+  });
+  $('#waf-enable').on('change', function () {
+    var on = $(this).is(':checked');
+    $('#waf-fields').toggleClass('ros-hidden', !on);
+    $('#waf-js-checks').toggleClass('ros-hidden', F.isCeph || !on);
+    $('#waf-save').toggleClass('ros-hidden', !on);
+    if (!on) { saveWaf(false).catch(function () { $('#waf-enable').prop('checked', true).trigger('change'); }); }
+  });
+
+  function refreshBucket() {
+    return ROS.api('get_bucket', { bucket_id: F.bucket.id }).then(function (res) {
+      F.bucket = res.data.bucket; F.sslCerts = res.data.ssl_certs || []; F.sslStatus = res.data.ssl_status || null;
+      F.isCeph = !!res.data.is_ceph;
+      F.s3 = res.data.s3; F.connections = res.data.connections || {}; F.cnameTarget = res.data.cname_target || ''; ROS.state.s3 = res.data.s3; F.publicUrl = bucketUrl(F.bucket);
+      initS3();
+      renderBucketHeader(); renderInfo(); renderDomain(); renderAccess(); renderData();
+    });
+  }
+
+  /* ========================= 访问控制 ========================= */
+  function renderAccess() {
+    var b = F.bucket || {};
+    $('#access-ua-section').toggleClass('ros-hidden', !F.isCeph);
+    $('#waf-js-checks').toggleClass('ros-hidden', F.isCeph);
+    $('#ip-enable').prop('checked', !!b.ip_restrict_is_enable);
+    var ipWhite = b.IPRestrictWhitelist || [];
+    var ipBlack = b.IPRestrictBlacklist || [];
+    $('#ip-mode').val(ipBlack.length && !ipWhite.length ? 'blacklist' : 'whitelist');
+    $('#ip-list').val((ipBlack.length && !ipWhite.length ? ipBlack : ipWhite).join('\n'));
+
+    $('#ref-enable').prop('checked', !!b.referer_restrict_is_enable);
+    $('#ref-bypass').prop('checked', !!b.referer_restrict_bypass_missing);
+    var refWhite = b.RefererRestrictWhitelist || [], refBlack = b.RefererRestrictBlacklist || [];
+    $('#ref-mode').val(refBlack.length && !refWhite.length ? 'blacklist' : 'whitelist');
+    $('#ref-list').val((refBlack.length && !refWhite.length ? refBlack : refWhite).join('\n'));
+
+    $('#ua-enable').prop('checked', !!b.ua_restrict_is_enable);
+    $('#ua-bypass').prop('checked', !!b.ua_restrict_bypass_missing);
+    var uaWhite = b.UARestrictWhitelist || [], uaBlack = b.UARestrictBlacklist || [];
+    $('#ua-mode').val(uaBlack.length && !uaWhite.length ? 'blacklist' : 'whitelist');
+    $('#ua-list').val((uaBlack.length && !uaWhite.length ? uaBlack : uaWhite).join('\n'));
+
+    $('#gzip-enable').prop('checked', !!b.gzip_is_enable);
+    $('#ip-fields').toggleClass('ros-hidden', !$('#ip-enable').is(':checked'));
+    $('#ref-fields').toggleClass('ros-hidden', !$('#ref-enable').is(':checked'));
+    $('#ua-fields').toggleClass('ros-hidden', !$('#ua-enable').is(':checked'));
+    $('#waf-fields').toggleClass('ros-hidden', !$('#waf-enable').is(':checked'));
+    $('#waf-js-checks').toggleClass('ros-hidden', F.isCeph || !$('#waf-enable').is(':checked'));
+    $('#ip-save').toggleClass('ros-hidden', !$('#ip-enable').is(':checked'));
+    $('#ref-save').toggleClass('ros-hidden', !$('#ref-enable').is(':checked'));
+    $('#ua-save').toggleClass('ros-hidden', !$('#ua-enable').is(':checked'));
+    $('#waf-save').toggleClass('ros-hidden', !$('#waf-enable').is(':checked'));
+
+    $('#waf-enable').prop('checked', !!b.waf_is_enable);
+    $('#waf-global-qps').val(b.waf_global_qps || 100);
+    $('#waf-perip-qps').val(b.waf_per_ip_qps || 50);
+    $('#waf-block-time').val(b.waf_block_time || 300);
+    $('#waf-global-js').prop('checked', !!b.waf_global_js_check);
+    $('#waf-perip-js').prop('checked', !!b.waf_per_ip_js_check);
+  }
+  function saveIp(enabled) {
+    var mode = $('#ip-mode').val();
+    var list = ($('#ip-list').val() || '').split(/[\r\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return ROS.api('save_setting', {
+      bucket_id: F.bucket.id, setting: 'ip_restrict',
+      is_enable: enabled ? '1' : '0',
+      whitelist: mode === 'whitelist' ? JSON.stringify(list) : '[]',
+      blacklist: mode === 'blacklist' ? JSON.stringify(list) : '[]'
+    }).then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); throw e; });
+  }
+  $('#ip-save').on('click', function () { saveIp($('#ip-enable').is(':checked')).catch(function () {}); });
+  function saveRef(enabled) {
+    var mode = $('#ref-mode').val();
+    var list = ($('#ref-list').val() || '').split(/[\r\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return ROS.api('save_setting', {
+      bucket_id: F.bucket.id, setting: 'referer_restrict',
+      is_enable: enabled ? '1' : '0',
+      bypass_missing: $('#ref-bypass').is(':checked') ? '1' : '0',
+      whitelist: mode === 'whitelist' ? JSON.stringify(list) : '[]',
+      blacklist: mode === 'blacklist' ? JSON.stringify(list) : '[]'
+    }).then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); throw e; });
+  }
+  $('#ref-save').on('click', function () { saveRef($('#ref-enable').is(':checked')).catch(function () {}); });
+  function saveUa(enabled) {
+    var mode = $('#ua-mode').val();
+    var list = ($('#ua-list').val() || '').split(/[\r\n]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return ROS.api('save_setting', {
+      bucket_id: F.bucket.id, setting: 'ua_restrict',
+      is_enable: enabled ? '1' : '0',
+      bypass_missing: $('#ua-bypass').is(':checked') ? '1' : '0',
+      whitelist: mode === 'whitelist' ? JSON.stringify(list) : '[]',
+      blacklist: mode === 'blacklist' ? JSON.stringify(list) : '[]'
+    }).then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); throw e; });
+  }
+  $('#ua-save').on('click', function () { saveUa($('#ua-enable').is(':checked')).catch(function () {}); });
+  function saveWaf(enabled) {
+    return ROS.api('save_setting', {
+      bucket_id: F.bucket.id, setting: 'waf',
+      is_enable: enabled ? '1' : '0',
+      global_qps: $('#waf-global-qps').val(),
+      per_ip_qps: $('#waf-perip-qps').val(),
+      block_time: $('#waf-block-time').val(),
+      global_js_check: $('#waf-global-js').is(':checked') ? '1' : '0',
+      per_ip_js_check: $('#waf-perip-js').is(':checked') ? '1' : '0'
+    }).then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); throw e; });
+  }
+  $('#waf-save').on('click', function () { saveWaf($('#waf-enable').is(':checked')).catch(function () {}); });
+
+  /* ========================= 数据处理 ========================= */
+  function renderData() {
+    var b = F.bucket || {};
+    $('#mirror-enable').prop('checked', !!b.mirror_is_enable);
+    $('#mirror-url').val(b.mirror_url || '');
+    $('#mirror-prefix').val(b.mirror_prefix || '');
+    $('#mirror-host').val(b.mirror_origin_host || '');
+    $('#mirror-referer').val(b.mirror_referer || '');
+    $('#mirror-ua').val(b.mirror_user_agent || '');
+    $('#mirror-fields').toggleClass('ros-hidden', !$('#mirror-enable').is(':checked'));
+    $('#mirror-save').toggleClass('ros-hidden', !$('#mirror-enable').is(':checked'));
+  }
+
+  function renderMedia() {
+    var b = F.bucket || {};
+    var on = !!b.media_engine_is_enable;
+    $('#media-enable').prop('checked', on);
+    $('#media-desc').text(on ? '您可以通过在图片 URL 后追加查询参数，即可实时缩放、裁剪、转码及添加水印。多个参数使用 & 连接。' : '关闭后图片 URL 查询参数不会生效，请求按普通对象下载。');
+  }
+
+  function loadMediaMetrics() {
+    ROS.api('get_media_metrics', { bucket_id: F.bucket.id }).then(function (res) {
+      var m = (res.data && res.data.metrics) || {};
+      function val(k) {
+        var v = m[k];
+        if (v && typeof v === 'object') { v = v.value !== undefined ? v.value : v.count; }
+        return ROS.num(Number(v) || 0);
+      }
+      var items = [
+        ['requests', '处理请求数'], ['processed', '已成功处理'], ['scale_crop', '缩放与裁剪'],
+        ['quality_effect', '质量与效果'], ['watermark_text', '文字水印'], ['watermark_image', '图片水印']
+      ];
+      $('#media-metrics').html(items.map(function (it) {
+        return '<div class="ros-stat" style="padding:12px 14px"><div style="flex:1"><div class="ros-stat-sub">' + it[1] + '</div><div class="ros-stat-value" style="font-size:20px">' + val(it[0]) + '</div></div></div>';
+      }).join(''));
+    }).catch(function () { $('#media-metrics').html(''); });
+  }
+  $('#mirror-enable').on('change', function () {
+    var on = $(this).is(':checked');
+    $('#mirror-fields').toggleClass('ros-hidden', !on);
+    $('#mirror-save').toggleClass('ros-hidden', !on);
+    if (!on) { saveMirror(false).catch(function () { $('#mirror-enable').prop('checked', true).trigger('change'); }); }
+  });
+  $('#gzip-save').on('click', function () {
+    ROS.api('save_setting', { bucket_id: F.bucket.id, setting: 'gzip', is_enable: $('#gzip-enable').is(':checked') ? '1' : '0' })
+      .then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  function saveMirror(enabled) {
+    return ROS.api('save_setting', {
+      bucket_id: F.bucket.id, setting: 'mirror',
+      is_enable: enabled ? '1' : '0',
+      mirror_url: $('#mirror-url').val(), prefix: $('#mirror-prefix').val(), origin_host: $('#mirror-host').val(),
+      referer: $('#mirror-referer').val(), user_agent: $('#mirror-ua').val()
+    }).then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); throw e; });
+  }
+  $('#mirror-save').on('click', function () { saveMirror($('#mirror-enable').is(':checked')).catch(function () {}); });
+  $('#media-enable').on('change', function () { $('#media-desc').text($(this).is(':checked') ? '您可以通过在图片 URL 后追加查询参数，即可实时缩放、裁剪、转码及添加水印。多个参数使用 & 连接。' : '关闭后图片 URL 查询参数不会生效，请求按普通对象下载。'); });
+  $('#media-save').on('click', function () {
+    ROS.api('save_setting', { bucket_id: F.bucket.id, setting: 'mediaengine', is_enable: $('#media-enable').is(':checked') ? '1' : '0' })
+      .then(function (res) { ROS.toast('success', res.msg || '保存成功'); refreshBucket(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+
+  function loadLifecycle() {
+    ROS.api('get_lifecycle', { bucket_id: F.bucket.id }).then(function (res) {
+      var list = (res.data && (res.data.list || res.data.items)) || [];
+      if (!Array.isArray(list)) { list = []; }
+      $('#life-list').html(list.length ? list.map(function (r) {
+        return '<div class="ros-list-item"><div><b class="ros-mono">' + ROS.esc(r.prefix || '（整桶）') + '</b><div class="ros-mini">保留 ' + ROS.esc(r.days) + ' 天后删除 · ' + ROS.esc(r.status || '') + '</div></div><button class="btn btn-sm btn-outline-danger life-del" data-id="' + ROS.esc(r.id) + '" style="font-size:12px;padding:3px 9px"><i class="bx bx-trash"></i></button></div>';
+      }).join('') : '<div class="ros-muted ros-small">暂无规则</div>');
+    }).catch(function (e) { $('#life-list').html('<div class="text-danger ros-small">' + ROS.esc(e.message) + '</div>'); });
+  }
+  $('#life-add').on('click', function () {
+    ROS.api('add_lifecycle', { bucket_id: F.bucket.id, prefix: $('#life-prefix').val().trim(), days: $('#life-days').val() }).then(function (res) {
+      ROS.toast('success', res.msg || '添加成功'); loadLifecycle();
+    }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  $(document).on('click', '.life-del', function () {
+    var id = $(this).data('id');
+    ROS.confirm('删除生命周期规则？', '规则删除后不再自动清理对象。', '删除').then(function (ok) {
+      if (!ok) { return; }
+      ROS.api('delete_lifecycle', { bucket_id: F.bucket.id, rule_id: id }).then(function (res) { ROS.toast('success', res.msg || '删除成功'); loadLifecycle(); }).catch(function (e) { ROS.toast('error', e.message); });
+    });
+  });
+  $('#life-refresh').on('click', loadLifecycle);
+
+  function loadOffline() {
+    ROS.api('get_offline_tasks', { bucket_id: F.bucket.id }).then(function (res) {
+      var list = (res.data && (res.data.list || res.data.items)) || [];
+      if (!Array.isArray(list)) { list = []; }
+      $('#off-list').html(list.length ? list.map(function (t) {
+        return '<div class="ros-list-item"><div><b class="ros-mono">' + ROS.esc(t.source_url || t.url || t.task_id || '') + '</b><div class="ros-mini">' + ROS.esc(t.phase || t.status || '') + ' · ' + ROS.esc(t.dest_prefix || '') + '</div></div>' +
+          (t.phase && t.phase !== 'none' && t.task_id ? '<button class="btn btn-sm btn-outline-danger off-del" data-id="' + ROS.esc(t.task_id) + '" style="font-size:12px;padding:3px 9px">取消</button>' : '') + '</div>';
+      }).join('') : '<div class="ros-muted ros-small">暂无任务</div>');
+    }).catch(function (e) { $('#off-list').html('<div class="text-danger ros-small">' + ROS.esc(e.message) + '</div>'); });
+  }
+  $('#off-add').on('click', function () {
+    ROS.api('create_offline_task', { bucket_id: F.bucket.id, urls: $('#off-urls').val(), dest_prefix: $('#off-prefix').val().trim(), force: $('#off-force').is(':checked') ? '1' : '0' })
+      .then(function (res) { ROS.toast('success', res.msg || '已提交'); $('#off-urls').val(''); loadOffline(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  $(document).on('click', '.off-del', function () {
+    var id = $(this).data('id');
+    ROS.api('cancel_offline_task', { bucket_id: F.bucket.id, task_id: id }).then(function (res) { ROS.toast('success', res.msg || '已取消'); loadOffline(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  $('#off-refresh').on('click', loadOffline);
+
+  function loadSync() {
+    ROS.api('get_sync', { bucket_id: F.bucket.id }).then(function (res) {
+      var t = res.data && res.data.task;
+      if (!t) { $('#sync-status').html('<div class="ros-muted ros-small">暂无同步任务</div>'); return; }
+      var phase = t.phase || t.status || '';
+      var html = '<div class="ros-alert ' + (phase === 'failed' ? 'danger' : phase === 'done' || phase === 'succeeded' ? 'info' : 'warn') + '">' +
+        '状态：<b>' + ROS.esc(phase || '未知') + '</b>' +
+        (t.message ? '<div class="ros-small mt-1">' + ROS.esc(t.message) + '</div>' : '') +
+        (t.last_error ? '<div class="ros-small mt-1 text-danger">' + ROS.esc(t.last_error) + '</div>' : '') +
+        '</div>';
+      html += '<button class="btn btn-sm btn-outline-primary mr-2" id="sync-refresh2"><i class="bx bx-revision"></i> 刷新状态</button>';
+      if (phase === 'failed' && t.can_retry !== false) { html += '<button class="btn btn-sm btn-outline-primary mr-2" id="sync-retry">重试</button>'; }
+      html += '<button class="btn btn-sm btn-outline-danger" id="sync-cancel">取消同步</button>';
+      $('#sync-status').html(html);
+      $('#sync-refresh2').on('click', loadSync);
+      $('#sync-retry').on('click', function () { ROS.api('retry_sync', { bucket_id: F.bucket.id }).then(function (r) { ROS.toast('success', r.msg || '已重试'); loadSync(); }).catch(function (e) { ROS.toast('error', e.message); }); });
+      $('#sync-cancel').on('click', function () {
+        ROS.confirm('取消同步任务？', '已同步的文件不会回滚。', '取消任务').then(function (ok) { if (!ok) { return; } ROS.api('cancel_sync', { bucket_id: F.bucket.id }).then(function (r) { ROS.toast('success', r.msg || '已取消'); loadSync(); }).catch(function (e) { ROS.toast('error', e.message); }); });
+      });
+    }).catch(function (e) { $('#sync-status').html('<div class="text-danger ros-small">' + ROS.esc(e.message) + '</div>'); });
+  }
+  $('#sync-add').on('click', function () {
+    ROS.api('create_sync', {
+      bucket_id: F.bucket.id, source_endpoint: $('#sync-endpoint').val().trim(), source_bucket: $('#sync-bucket').val().trim(),
+      source_prefix: $('#sync-prefix').val().trim(), source_region: $('#sync-region').val().trim(),
+      source_access_key: $('#sync-ak').val().trim(), source_secret_key: $('#sync-sk').val(),
+      force: $('#sync-force').is(':checked') ? '1' : '0', remove_orphans: $('#sync-orphans').is(':checked') ? '1' : '0'
+    }).then(function (res) { ROS.toast('success', res.msg || '已提交'); loadSync(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  $('#sync-enable').on('change', function () { $('#sync-fields').toggleClass('ros-hidden', !$(this).is(':checked')); });
+  $('#sync-refresh').on('click', loadSync);
+
+  /* ========================= 热点统计 ========================= */
+  function loadStats() {
+    ROS.api('get_statistics', { bucket_id: F.bucket.id, type: $('#stats-type').val(), duration: $('#stats-duration').val(), limit: $('#stats-limit').val() }).then(function (res) {
+      var list = (res.data && res.data.list) || [];
+      if (!Array.isArray(list)) { list = []; }
+      if (!list.length) { $('#stats-body').html('<tr><td colspan="3" class="text-center py-4 ros-muted">暂无数据</td></tr>'); return; }
+      var max = list.reduce(function (a, x) { return Math.max(a, Number(x.value || 0)); }, 1);
+      var isBytes = $('#stats-type').val() === 'file_bytes';
+      $('#stats-body').html(list.map(function (x, i) {
+        var p = Math.max(2, Number(x.value || 0) / max * 100);
+        return '<tr><td>' + (i + 1) + '</td><td class="ros-mono" style="word-break:break-all">' + ROS.esc(x.key) + '</td><td><div class="d-flex align-items-center" style="gap:8px"><div class="ros-progress-mini" style="width:110px"><span style="width:' + p + '%"></span></div><span class="ros-small">' + (isBytes ? ROS.bytes(x.value) : ROS.num(x.value)) + '</span></div></td></tr>';
+      }).join(''));
+    }).catch(function (e) { $('#stats-body').html('<tr><td colspan="3"><div class="ros-alert danger m-3">' + ROS.esc(e.message) + '</div></td></tr>'); });
+  }
+  $('#stats-load').on('click', loadStats);
+
+  /* ========================= 访问日志 ========================= */
+  function loadLogs() {
+    ROS.api('get_request_logs', { bucket_id: F.bucket.id, page: 1, per_page: 20 }).then(function (res) {
+      var d = (res.data && res.data.data) || {};
+      var list = d.records || d.Records || [];
+      if (!Array.isArray(list)) { list = []; }
+      if (!list.length) { $('#log-list').html('<div class="ros-muted ros-small">暂无日志任务</div>'); return; }
+      $('#log-list').html(list.map(function (t) {
+        var st = String(t.status || '');
+        var badge = st === 'succeed' ? 'green' : st === 'failed' ? 'red' : st === 'cancelled' ? 'gray' : 'orange';
+        return '<div class="ros-list-item"><div><b>任务 #' + ROS.esc(t.id) + '</b> <span class="ros-badge ' + badge + '">' + ROS.esc(st) + '</span><div class="ros-mini">' + ROS.date(t.from) + ' ~ ' + ROS.date(t.to) + ' · ' + ROS.esc(t.LogFormat || '') + ' · ' + ROS.bytes(t.fileSize || 0) + '</div></div>' +
+          (st === 'succeed' ? '<button class="btn btn-sm btn-outline-primary log-dl" data-id="' + ROS.esc(t.id) + '" style="font-size:12px;padding:3px 9px"><i class="bx bx-download"></i> 下载</button>' : '') + '</div>';
+      }).join(''));
+    }).catch(function (e) { $('#log-list').html('<div class="text-danger ros-small">' + ROS.esc(e.message) + '</div>'); });
+  }
+  $('#log-add').on('click', function () {
+    var from = $('#log-from').val(), to = $('#log-to').val();
+    if (!from || !to) { ROS.toast('warning', '请选择时间范围'); return; }
+    var f = Math.floor(new Date(from).getTime() / 1000), t = Math.floor(new Date(to).getTime() / 1000);
+    ROS.api('create_log_task', { bucket_id: F.bucket.id, from: f, to: t, log_format: $('#log-format').val() })
+      .then(function (res) { ROS.toast('success', res.msg || '已创建'); loadLogs(); }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+  $('#log-refresh').on('click', loadLogs);
+  $(document).on('click', '.log-dl', function () {
+    var id = $(this).data('id');
+    ROS.api('get_log_link', { bucket_id: F.bucket.id, task_id: id }).then(function (res) {
+      var url = res.data && res.data.url;
+      if (!url) { ROS.toast('warning', '日志文件尚未生成'); return; }
+      var w = window.open(url, '_blank');
+      if (!w) { window.location.href = url; }
+    }).catch(function (e) { ROS.toast('error', e.message); });
+  });
+
+  /* ========================= 初始化 ========================= */
+  $(document).on('ros:open-bucket', function (e, id) {
+    if (id) {
+      try { localStorage.removeItem('ros_open_bucket'); } catch (err) {}
+      openBucket(id);
+    }
+  });
+  loadBuckets();
+})();
+</script>

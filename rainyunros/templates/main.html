@@ -1,0 +1,317 @@
+<script>
+window.ROS_API_URL = "{$MODULE_CUSTOM_API}";
+window.ROS_HOSTID = {$HOSTID};
+</script>
+{$ROS_COMMON|raw}
+
+<div class="ros-wrap" id="ros-overview" data-hostid="{$HOSTID}">
+  <div id="ros-ov-alert"></div>
+
+  <div class="ros-hero">
+    <div class="d-flex align-items-center flex-wrap" style="gap:10px">
+      <h3 class="mb-0">对象存储 <span class="ros-muted" style="font-size:14px;font-weight:500" id="ov-instance-id"></span></h3>
+      <span id="ov-status"></span>
+    </div>
+    <div class="ros-hero-actions">
+      <button class="btn btn-sm btn-primary" id="ov-refresh"><i class="bx bx-revision"></i> 刷新</button>
+    </div>
+  </div>
+
+  <div class="row mt-3" id="ov-stats">
+    <div class="col-xl-3 col-sm-6 mb-3">
+      <div class="ros-stat">
+        <div class="ros-stat-icon" style="background:#e8f7f8;color:#37b5c1"><i class="bx bx-data"></i></div>
+        <div style="flex:1;min-width:0">
+          <p class="ros-stat-label">已用存储</p>
+          <div class="ros-stat-value" id="ov-storage">-</div>
+          <div class="ros-stat-sub" id="ov-storage-sub">-</div>
+          <div id="ov-storage-bar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-3">
+      <div class="ros-stat">
+        <div class="ros-stat-icon" style="background:#e8f8ef;color:#28c76f"><i class="bx bx-cloud-download"></i></div>
+        <div style="flex:1;min-width:0">
+          <p class="ros-stat-label">已用流量</p>
+          <div class="ros-stat-value" id="ov-traffic">-</div>
+          <div class="ros-stat-sub" id="ov-traffic-sub">-</div>
+          <div id="ov-traffic-bar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-3">
+      <div class="ros-stat">
+        <div class="ros-stat-icon" style="background:#fff4e5;color:#ff9f43"><i class="bx bx-pulse"></i></div>
+        <div style="flex:1;min-width:0">
+          <p class="ros-stat-label">本周期请求</p>
+          <div class="ros-stat-value" id="ov-requests">-</div>
+          <div class="ros-stat-sub" id="ov-requests-sub">-</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-3">
+      <div class="ros-stat">
+        <div class="ros-stat-icon" style="background:#f1ecff;color:#7367f0"><i class="bx bx-folder"></i></div>
+        <div style="flex:1;min-width:0">
+          <p class="ros-stat-label" id="ov-objects-label">存储桶 / 对象</p>
+          <div class="ros-stat-value" id="ov-objects">-</div>
+          <div class="ros-stat-sub" id="ov-objects-sub">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-7">
+      <div class="ros-card">
+        <div class="ros-card-hd">
+          <h5><i class="bx bx-key"></i> 访问凭证</h5>
+          <button class="btn btn-xs btn-outline-primary" id="ov-regen-key" style="font-size:12px;padding:3px 8px">重新生成</button>
+        </div>
+        <div class="ros-card-bd">
+          <div class="ros-keyrow">
+            <label>端点</label>
+            <span class="ros-keyval" id="ov-endpoint">-</span>
+            <button class="btn btn-sm btn-outline-secondary ov-copy" data-copy="endpoint"><i class="bx bx-copy"></i></button>
+          </div>
+          <div class="ros-keyrow">
+            <label>区域</label>
+            <span class="ros-keyval" id="ov-region-code">-</span>
+          </div>
+          <div class="ros-keyrow">
+            <label>Access Key</label>
+            <span class="ros-keyval" id="ov-ak">••••••••••••</span>
+            <button class="btn btn-sm btn-outline-secondary" id="ov-ak-eye"><i class="bx bx-show"></i></button>
+            <button class="btn btn-sm btn-outline-secondary ov-copy" data-copy="ak"><i class="bx bx-copy"></i></button>
+          </div>
+          <div class="ros-keyrow">
+            <label>Secret Key</label>
+            <span class="ros-keyval" id="ov-sk">••••••••••••</span>
+            <button class="btn btn-sm btn-outline-secondary" id="ov-eye"><i class="bx bx-show"></i></button>
+            <button class="btn btn-sm btn-outline-secondary ov-copy" data-copy="sk"><i class="bx bx-copy"></i></button>
+          </div>
+          <div class="ros-keyrow" id="ov-sftp-row">
+            <label>SFTP</label>
+            <span class="ros-keyval" id="ov-sftp">-</span>
+            <button class="btn btn-sm btn-outline-secondary ov-copy" data-copy="sftp"><i class="bx bx-copy"></i></button>
+          </div>
+          <div class="ros-keyrow ros-hidden" id="ov-webdav-row">
+            <label>WebDAV</label>
+            <span class="ros-keyval" id="ov-webdav">-</span>
+            <button class="btn btn-sm btn-outline-secondary ov-copy" data-copy="webdav"><i class="bx bx-copy"></i></button>
+          </div>
+          <div class="ros-keyrow ros-hidden" id="ov-internal-row">
+            <label>内网地址</label>
+            <span class="ros-keyval" id="ov-internal">-</span>
+            <button class="btn btn-sm btn-outline-secondary ov-copy" data-copy="internal"><i class="bx bx-copy"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="ros-card">
+        <div class="ros-card-hd">
+          <h5><i class="bx bx-line-chart"></i> 实时监控</h5>
+          <button class="btn btn-sm btn-outline-primary" id="ov-mon-refresh"><i class="bx bx-revision"></i></button>
+        </div>
+        <div class="ros-card-bd">
+          <div class="d-flex align-items-center justify-content-between flex-wrap mb-2" style="gap:6px">
+            <div class="ros-seg" id="ov-mon-range-group">
+              <button class="btn btn-sm btn-primary active" data-range="3600">实时</button>
+              <button class="btn btn-sm btn-outline-primary" data-range="86400">本日</button>
+              <button class="btn btn-sm btn-outline-primary" data-range="604800">本周</button>
+            </div>
+            <span class="ros-mini" id="ov-mon-updated"></span>
+          </div>
+          <div class="ros-small ros-muted mb-1">存储使用</div>
+          <div class="ros-chart-box"><canvas id="ov-mon-storage"></canvas></div>
+          <div class="ros-small ros-muted mb-1 mt-2">流量</div>
+          <div class="ros-chart-box"><canvas id="ov-mon-net"></canvas></div>
+          <div class="ros-legend"><span><i style="background:#2080ff"></i>下载</span><span><i style="background:#ff9f43"></i>上传</span></div>
+          <div class="ros-small ros-muted mb-1 mt-2">总请求数</div>
+          <div class="ros-chart-box"><canvas id="ov-mon-req"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var MF_HOSTID = parseInt($('#ros-overview').data('hostid'), 10) || 0;
+  var $wrap = $('#ros-overview');
+  var data = null;
+  var akVisible = false;
+  var skVisible = false;
+  var monSeries = null;
+  var monCharts = {};
+  function planOf(inst) { return (inst && inst.Plan) || {}; }
+  function usageOf(inst) { return (inst && inst.UsageData) || {}; }
+  function gb(n) { return ROS.bytes(n); }
+
+  function render(d) {
+    data = d;
+    var inst = d.instance || {};
+    var plan = planOf(inst);
+    var usage = usageOf(inst);
+    var s3 = d.s3 || {};
+
+    $('#ov-instance-id').text('#' + MF_HOSTID);
+    $('#ov-status').html(ROS.statusBadge(inst.Status));
+    var regionText = d.region_text || plan.region || '-';
+
+    var storageUsed = Number(usage.metrics_usage_total_bytes || 0);
+    var storageTotal = Number(plan.storage_size || 0) * 1073741824;
+    var trafficUsed = Number(usage.metrics_sent_bytes || 0);
+    var trafficTotal = Number(plan.bandwidth || 0) * 1073741824;
+
+    $('#ov-storage').text(ROS.bytes(storageUsed));
+    $('#ov-storage-sub').text('共 ' + (plan.storage_size || '-') + ' GiB');
+    $('#ov-storage-bar').html(ROS.usageBar(storageUsed, storageTotal));
+
+    $('#ov-traffic').text(ROS.bytes(trafficUsed));
+    $('#ov-traffic-sub').text('共 ' + (plan.bandwidth || '-') + ' GiB');
+    $('#ov-traffic-bar').html(ROS.usageBar(trafficUsed, trafficTotal));
+
+    $('#ov-requests').text(ROS.num(usage.metrics_requests || 0));
+    $('#ov-requests-sub').text('本周期累计请求数');
+    if (d.is_ceph) {
+      $('#ov-objects-label').text('存储桶 / 对象');
+      $('#ov-objects').text((d.buckets || []).length + ' / ' + ROS.num(usage.metrics_objects || 0));
+      $('#ov-objects-sub').text('存储桶数 / 对象数');
+    } else {
+      $('#ov-objects-label').text('存储桶数');
+      $('#ov-objects').text((d.buckets || []).length + ' 个桶');
+      $('#ov-objects-sub').text('');
+    }
+
+    var conn = d.connections || {};
+    $('#ov-sftp').text(conn.sftp || '-');
+    $('#ov-webdav').text(conn.webdav || '-');
+    $('#ov-internal').text(conn.internal || '-');
+    $('#ov-webdav-row').toggleClass('ros-hidden', !conn.webdav);
+    $('#ov-internal-row').toggleClass('ros-hidden', !conn.internal);
+    $('#ov-endpoint').text(s3.endpoint || '-');
+    $('#ov-region-code').text(s3.region || '-');
+    $('#ov-ak').text(s3.access_key ? (akVisible ? s3.access_key : '••••••••••••') : '未获取');
+    $('#ov-sk').text(skVisible ? (s3.secret_key || '未获取') : (s3.secret_key ? '••••••••••••' : '未获取'));
+
+    renderAlerts(inst, storageUsed, storageTotal, trafficUsed, trafficTotal);
+  }
+
+  function renderAlerts(inst, su, st, tu, tt) {
+    var html = '';
+    var status = String(inst.Status || '').toLowerCase();
+    if (status === 'expired') {
+      html += '<div class="ros-alert danger">实例已过期，请及时续费。过期后文件将无法上传/下载。</div>';
+    } else if (status === 'suspended' || status === 'banned') {
+      html += '<div class="ros-alert danger">实例已被暂停，请联系客服处理。</div>';
+    }
+    if (st > 0 && su >= st) { html += '<div class="ros-alert warn">套餐存储空间已用完，超出部分' + (inst.is_enable_extra_accounting ? '将按量计费。' : '请升级套餐。') + '</div>'; }
+    if (tt > 0 && tu >= tt) { html += '<div class="ros-alert warn">套餐流量已用完，超出部分' + (inst.is_enable_extra_accounting ? '将按量计费。' : '请升级套餐。') + '</div>'; }
+    var exp = Number(inst.ExpDate || 0);
+    if (exp > 0 && exp - Date.now() / 1000 < 86400 * 7 && status !== 'expired') {
+      html += '<div class="ros-alert warn">实例将在 7 天内到期（' + ROS.date(exp) + '），请及时续费。</div>';
+    }
+    $('#ros-ov-alert').html(html);
+  }
+
+  function monLatest(arr) {
+    if (!arr || !arr.length) { return 0; }
+    for (var i = arr.length - 1; i >= 0; i--) { if (arr[i] !== null && arr[i] !== undefined) { return arr[i]; } }
+    return 0;
+  }
+
+  function renderMonitor() {
+    var s = monSeries || {};
+    var labels = (s.time || []).map(function (t) { return Number(t) * 1000; });
+    function draw(key, series, fmt) {
+      if (monCharts[key]) { monCharts[key].destroy(); }
+      monCharts[key] = ROS.chart(document.getElementById('ov-mon-' + key), {
+        labels: labels,
+        series: series,
+        height: 110,
+        format: fmt,
+        labelFormat: function (ts) { var d = new Date(ts); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':00'; }
+      });
+    }
+    draw('storage', [{ name: '存储使用', color: '#28c76f', data: s.storage || [] }], ROS.bytes);
+    draw('net', [
+      { name: '下载', color: '#2080ff', data: s.sent || [] },
+      { name: '上传', color: '#ff9f43', data: s.received || [] }
+    ], ROS.speed);
+    draw('req', [{ name: '总请求数', color: '#7367f0', data: s.requests || [] }], ROS.num);
+  }
+
+  function loadMonitor() {
+    var range = parseInt($('#ov-mon-range-group .active').data('range'), 10) || 3600;
+    var end = Math.floor(Date.now() / 1000);
+    $('#ov-mon-updated').text('加载中...');
+    return ROS.api('get_monitor', { bucket_id: 0, start: end - range, end: end }).then(function (res) {
+      monSeries = res.data.series || {};
+      renderMonitor();
+      $('#ov-mon-updated').text('更新于 ' + new Date().toLocaleTimeString());
+    }).catch(function (e) {
+      $('#ov-mon-updated').text('加载失败');
+      $('#ov-mon-updated').text('加载失败');
+    });
+  }
+
+  function load(showLoading) {
+    return ROS.api('get_overview').then(function (res) {
+      ROS.state.instance = res.data.instance;
+      ROS.state.buckets = res.data.buckets;
+      ROS.state.s3 = res.data.s3;
+      render(res.data);
+      loadMonitor();
+    }).catch(function (e) {
+      $('#ros-ov-alert').html('<div class="ros-alert danger">' + ROS.esc(e.message) + '</div>');
+    });
+  }
+
+  $(document).on('click', '#ov-refresh', function () { load(true); });
+  $(document).on('click', '#ov-mon-refresh', function () { loadMonitor(); });
+  $(document).on('click', '#ov-mon-range-group button', function () {
+    $('#ov-mon-range-group button').removeClass('btn-primary active').addClass('btn-outline-primary');
+    $(this).removeClass('btn-outline-primary').addClass('btn-primary active');
+    loadMonitor();
+  });
+  $('#ov-ak-eye').on('click', function () {
+    akVisible = !akVisible;
+    $('#ov-ak').text(data.s3.access_key ? (akVisible ? data.s3.access_key : '••••••••••••') : '未获取');
+    $(this).find('i').attr('class', akVisible ? 'bx bx-hide' : 'bx bx-show');
+  });
+  $('#ov-eye').on('click', function () {
+    skVisible = !skVisible;
+    $('#ov-sk').text(data.s3.secret_key ? (skVisible ? data.s3.secret_key : '••••••••••••') : '未获取');
+    $(this).find('i').attr('class', skVisible ? 'bx bx-hide' : 'bx bx-show');
+  });
+  $('.ov-copy').on('click', function () {
+    var k = $(this).data('copy');
+    if (!data || !data.s3) { return; }
+    var map = { ak: data.s3.access_key, sk: data.s3.secret_key, endpoint: data.s3.endpoint, sftp: (data.connections || {}).sftp, webdav: (data.connections || {}).webdav, internal: (data.connections || {}).internal };
+    var v = map[k];
+    if (v) { ROS.copy(v); }
+  });
+  $('#ov-regen-key').on('click', function () {
+    ROS.confirm('重新生成访问密钥？', '旧密钥将立即失效，所有使用旧密钥的客户端都需要更新。', '确认生成').then(function (ok) {
+      if (!ok) { return; }
+      ROS.api('regenerate_keys', { type: 'instance' }).then(function (res) {
+        ROS.toast('success', res.msg || '已重新生成');
+        load(true);
+      }).catch(function (e) { ROS.toast('error', e.message); });
+    });
+  });
+
+  function goTab(key) {
+    var $a = $('a[href="#module_client_area_' + key + '"]');
+    if ($a.length) { $a.trigger('click'); }
+    else { ROS.toast('warning', '请点击上方“' + key + '”标签页'); }
+  }
+
+  load(true);
+  setInterval(function () {
+    if (!document.hidden) { load(false); }
+  }, 60000);
+})();
+</script>
